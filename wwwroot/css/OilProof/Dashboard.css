@@ -1,0 +1,65 @@
+﻿h4{
+    margin: 0 0 0 20px;
+}
+
+.dashboard-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 8px 20px;
+}
+
+.monitor-card {
+    border: 2px solid #1253a3;
+    padding: 10px;
+    height: 160px;
+    background-color: white;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    box-sizing: border-box;
+}
+
+/*.data-container {
+    font-family: Arial, sans-serif;
+}*/
+
+h5 {
+    font-size: 12px;
+    margin: 0 0 5px;
+    font-weight: bold;
+    color: black;
+    background-color: transparent; /* explicitly removes gray */
+}
+
+.main-value {
+    font-size: 25px;
+    font-weight: bold;
+    color: black;
+}
+
+.unit {
+    font-size: 13px;
+}
+
+.extra-values {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.chart-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+
+
+

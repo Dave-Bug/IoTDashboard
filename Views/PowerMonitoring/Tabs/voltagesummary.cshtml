@@ -1,0 +1,62 @@
+﻿@model IoT_Engineering_Dashboard.Models.PowerMonitoring.VoltageSummaryData
+
+<!--  PROOF: voltagesummary.cshtml  -->
+@{
+    ViewData["Title"] = "Voltage Summary";
+}
+
+@* @section Scripts { *@
+@*     <script> *@
+@*         $(document).on('change', '#buildingSelect', function () { *@
+@*             const table = $(this).val(); *@
+@*             $('#voltageSummaryContainer').load('/PowerMonitoring/GetVoltageSummaryData', { table }); *@
+@*         }); *@
+@*     </script> *@
+@* } *@
+
+<!-- ===== Building picker ===== -->
+<div class="mb-3">
+    <select id="buildingSelect" class="form-select" style="max-width: 200px;">
+        <option value="PQ_ANALYSIS_B1">Building 1</option>
+        <option value="PQ_ANALYSIS_B2">Building 2</option>
+        <option value="PQ_ANALYSIS_B3">Building 3 Expansion</option>
+        <option value="PQ_ANALYSIS_B3E">Building 3 Existing</option>
+        <option value="PQ_ANALYSIS">Building 4 (PROD)</option>
+        <option value="PQ_ANALYSIS_U">Building 4 (UTIL)</option>
+        <option value="PQ_ANALYSIS_TC">Technology Center</option>
+       
+    </select>
+</div>
+
+<!-- ===== Weekly-stats section (refreshed by AJAX) ===== -->
+<div id="voltageSummaryContainer">
+    @await Html.PartialAsync("~/Views/PowerMonitoring/Tabs/voltagesummaryutil.cshtml", Model.WeeklyStats)
+</div>
+
+<!-- ===== Event-log section (refreshed by AJAX) ===== -->
+<div id="eventLogContainer" class="card p-3 shadow-sm rounded mt-4">
+    <h5 class="mb-3">
+        Voltage Event Log
+        <small class="text-muted float-end">Updated @DateTime.Now.ToShortTimeString()</small>
+    </h5>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th style="width:350px;">Title</th>
+                <th>Subject</th>
+                <th style="width:190px;">Timestamp</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.EventLog.Take(5))
+            {
+                <tr>
+                    <td>@a.fldTitle</td>
+                    <td>@a.fldSubject</td>
+                    <td>@a.fldTimestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

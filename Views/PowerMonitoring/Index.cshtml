@@ -1,0 +1,83 @@
+﻿
+@{
+    ViewData["Title"] = "Power Monitoring";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    ViewData["Title"] = "Power Monitoring";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/PowerMonitoring/PowerMonitoring.css" asp-append-version="true" />
+
+<div class="dashboard-power">
+    <div class="card-power">
+        <nav class="tabs">
+            <button class="tab active" data-tab="charts">MONTHLY TREND</button>
+            <button class="tab" data-tab="pqanalysis">PQ ANALYSIS</button>
+            <button class="tab" data-tab="voltagesummary">VOLTAGE SUMMARY</button>
+        </nav>
+
+        <section id="content-power">
+            <!-- AJAX content loads here -->
+        </section>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.4.0"></script>
+
+
+
+<script>
+    /* 0.  tell PowerMonitoring.js which tabs it must NOT touch *********/
+    window.maintenanceTabs = ['sanace','sanups','sanmotion','motion'];
+
+	/* 1.  flag the tabs we want to lock ********************************/
+	const maintTabs = ['sanace','sanups','sanmotion','motion'];
+
+	/* 2.  intercept once, unconditionally, while the DOM is ready ******/
+	$(document).on('click','.tab',function(e){
+		const tab = $(this).data('tab');
+
+		if(maintTabs.includes(tab)){
+			/* --- stop EVERYTHING that may be registered later -------- */
+			e.preventDefault();
+			e.stopPropagation();
+			e.stopImmediatePropagation();
+
+			/* --- visual feedback ------------------------------------- */
+			$('.tab').removeClass('active');
+			$(this).addClass('active');
+
+			$('#content-power').html(
+			  `<div class="under-maintenance" style="text-align:center;padding:120px 20px;font-size:26px;color:#888">
+				   <i class="fas fa-tools fa-3x mb-3"></i><br>
+				   This section is currently under maintenance.
+			   </div>`);
+
+			/* --- kill any poll that may still be running ------------- */
+			if(typeof stopAutoRefresh==='function') stopAutoRefresh();
+			return false;          // final veto
+		}
+		/* else – do nothing, let PowerMonitoring.js handle it normally */
+	});
+</script>
+
+<script src="~/js/PowerMonitoring/PowerMonitoring.js" type="text/javascript"></script> 
+<script src="~/js/PowerMonitoring/Charts.js" type="text/javascript"></script>
+<script src="~/js/PowerMonitoring/PQAnalysis.js" type="text/javascript"></script>
+
+@section Scripts 
+{
+     <script>
+         // delegate so it survives re-loads
+         $(document).on('change', '#buildingSelect', function () {
+             var table = $(this).val();
+             $.get('/PowerMonitoring/GetVoltageSummaryData', { table: table }, function (html) {
+                 $('#voltageSummaryContainer').html(html);
+             });
+         });
+     </script>
+}

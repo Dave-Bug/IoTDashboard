@@ -1,0 +1,569 @@
+﻿@model List<IoT_Engineering_Dashboard.Models.Temperature.TempMonitoring>
+@using IoT_Engineering_Dashboard.Helpers
+@{
+    ViewData["Title"] = "Temperature Dashboard";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        background: #f4f7fb;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .dashboard-container {
+        padding: 12px 16px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .dashboard-title {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #1e293b;
+    }
+
+    .dashboard-sub {
+        color: #64748b;
+        margin-bottom: 28px;
+        font-size: 14px;
+    }
+
+    .building-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 20px;
+    }
+
+    .building-card {
+        background: white;
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+        border: 1px solid #e2e8f0;
+        transition: .2s;
+    }
+
+    .building-card:hover {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .building-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .building-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .building-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .b1 { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .b2 { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .b3 { background: linear-gradient(135deg, #059669, #10b981); }
+    .b4 { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .b5 { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+
+    .building-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .building-floors-count {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 2px;
+    }
+
+    .floor-selector {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+    .floor-btn {
+        padding: 8px 18px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        transition: .2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .floor-btn:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+
+    .floor-btn.active {
+        background: #111827;
+        color: white;
+        border-color: #111827;
+    }
+
+    .floor-btn.active::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: #22c55e;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    .floor-btn.no-data {
+        color: #cbd5e1;
+        border-style: dashed;
+        cursor: not-allowed;
+    }
+
+    .floor-btn.no-data:hover {
+        background: white;
+        border-color: #e2e8f0;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .floor-data-panel {
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .floor-data-panel.empty {
+        background: #f8fafc;
+        border-style: dashed;
+    }
+
+    .selected-floor-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+
+    .stats-row {
+        display: flex;
+        gap: 12px;
+    }
+
+    .stat-box {
+        flex: 1;
+        background: white;
+        border-radius: 12px;
+        padding: 14px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .stat-label {
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-bottom: 6px;
+    }
+
+    .stat-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .stat-value.empty {
+        color: #cbd5e1;
+    }
+
+    .enter-btn {
+        margin-top: 14px;
+        display: block;
+        background: #111827;
+        color: white;
+        padding: 12px;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 13px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .enter-btn:hover {
+        background: #1f2937;
+    }
+
+    .no-data-msg {
+        margin-top: 14px;
+        text-align: center;
+        padding: 12px;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 500;
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-box {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        max-width: 360px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+        animation: modalSlideIn 0.25s ease;
+    }
+
+    @@keyframes modalSlideIn {
+        from { opacity: 0; transform: translateY(-15px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-icon {
+        width: 64px;
+        height: 64px;
+        background: #fef3c7;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        font-size: 28px;
+        color: #d97706;
+    }
+
+    .modal-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+    }
+
+    .modal-desc {
+        color: #64748b;
+        margin-bottom: 20px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .modal-close {
+        background: #111827;
+        color: white;
+        border: none;
+        padding: 12px 32px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .modal-close:hover {
+        background: #1f2937;
+    }
+</style>
+
+<div class="dashboard-container">
+
+    <div class="dashboard-title">
+        Temperature & Humidity Dashboard
+    </div>
+
+    <div class="dashboard-sub">
+        Select a floor within each building to view monitoring data
+    </div>
+
+    <div class="building-grid">
+
+        <!-- SDP BUILDING 1 -->
+        <div class="building-card" id="card-b1">
+            <div class="building-top">
+                <div class="building-info">
+                    <div class="building-icon b1">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div>
+                        <div class="building-name">SDP Building 1</div>
+                        <div class="building-floors-count">2 Floors</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="floor-selector">
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 1 — 1F')">1F</button>
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 1 — 2F')">2F</button>
+            </div>
+
+            <div class="floor-data-panel empty">
+                <div class="selected-floor-label">No Floor Selected</div>
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-label">Devices</div>
+                        <div class="stat-value empty">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">ACU ON</div>
+                        <div class="stat-value empty">-</div>
+                    </div>
+                </div>
+                <div class="no-data-msg">Select a floor to view data</div>
+            </div>
+        </div>
+
+        <!-- SDP BUILDING 2 -->
+        <div class="building-card" id="card-b2">
+            <div class="building-top">
+                <div class="building-info">
+                    <div class="building-icon b2">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div>
+                        <div class="building-name">SDP Building 2</div>
+                        <div class="building-floors-count">3 Floors</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="floor-selector">
+                <button class="floor-btn active" onclick="selectFloor('b2', '1F', @ViewBag.B2F1Devices, @ViewBag.B2F1AcuOn, 'ACU', '/TemperatureandHumidityMonitoring/TempandHumidityBuilding2f1')">1F</button>
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 2 — 2F')">2F</button>
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 2 — 3F')">3F</button>
+            </div>
+
+            <div class="floor-data-panel" id="panel-b2">
+                <div class="selected-floor-label">Floor 1F — Live Data</div>
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-label">Devices</div>
+                        <div class="stat-value" id="b2-devices">@ViewBag.B2F1Devices</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">ACU ON</div>
+                        <div class="stat-value" id="b2-acu">@ViewBag.B2F1AcuOn</div>
+                    </div>
+                </div>
+                <a href="/TemperatureandHumidityMonitoring/TempandHumidityBuilding2f1" class="enter-btn" id="b2-link">Open Dashboard →</a>
+            </div>
+        </div>
+
+        <!-- SDP BUILDING 3 -->
+        <div class="building-card" id="card-b3">
+            <div class="building-top">
+                <div class="building-info">
+                    <div class="building-icon b3">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div>
+                        <div class="building-name">SDP Building 3</div>
+                        <div class="building-floors-count">3 Floors</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="floor-selector">
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 3 — 1F')">1F</button>
+                <button class="floor-btn active" onclick="selectFloor('b3', '2F', @ViewBag.B3F2Devices, @ViewBag.B3F2PacOn, 'PAC', '/TemperatureandHumidityMonitoring/TempandHumidityBuilding3')">2F</button>
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 3 — 3F')">3F</button>
+            </div>
+
+            <div class="floor-data-panel" id="panel-b3">
+                <div class="selected-floor-label">Floor 2F — Live Data</div>
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-label">Devices</div>
+                        <div class="stat-value" id="b3-devices">@ViewBag.B3F2Devices</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">ACU ON</div>
+                        <div class="stat-value" id="b3-acu">@ViewBag.B3F2PacOn</div>
+                    </div>
+                </div>
+                <a href="/TemperatureandHumidityMonitoring/TempandHumidityBuilding3" class="enter-btn" id="b3-link">Open Dashboard →</a>
+            </div>
+        </div>
+
+        <!-- SDP BUILDING 4 -->
+        <div class="building-card" id="card-b4">
+            <div class="building-top">
+                <div class="building-info">
+                    <div class="building-icon b4">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div>
+                        <div class="building-name">SDP Building 4</div>
+                        <div class="building-floors-count">3 Floors</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="floor-selector">
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 4 — 1F')">1F</button>
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 4 — 2F')">2F</button>
+                <button class="floor-btn no-data" onclick="showNoDataModal('SDP Building 4 — 3F')">3F</button>
+            </div>
+
+            <div class="floor-data-panel empty">
+                <div class="selected-floor-label">No Floor Selected</div>
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-label">Devices</div>
+                        <div class="stat-value empty">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">ACU ON</div>
+                        <div class="stat-value empty">-</div>
+                    </div>
+                </div>
+                <div class="no-data-msg">Select a floor to view data</div>
+            </div>
+        </div>
+
+        <!-- TECH CENTER -->
+        <div class="building-card" id="card-b5">
+            <div class="building-top">
+                <div class="building-info">
+                    <div class="building-icon b5">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <div>
+                        <div class="building-name">Tech Center</div>
+                        <div class="building-floors-count">2 Floors</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="floor-selector">
+                <button class="floor-btn no-data" onclick="showNoDataModal('Tech Center — 1F')">1F</button>
+                <button class="floor-btn no-data" onclick="showNoDataModal('Tech Center — 2F')">2F</button>
+            </div>
+
+            <div class="floor-data-panel empty">
+                <div class="selected-floor-label">No Floor Selected</div>
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-label">Devices</div>
+                        <div class="stat-value empty">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">ACU ON</div>
+                        <div class="stat-value empty">-</div>
+                    </div>
+                </div>
+                <div class="no-data-msg">Select a floor to view data</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- No Data Modal -->
+<div class="modal-overlay" id="noDataModal">
+    <div class="modal-box">
+        <div class="modal-icon">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="modal-title" id="modalBuildingName">No Data Available</div>
+        <div class="modal-desc">
+            This floor is not yet configured for monitoring.<br>
+            Temperature and humidity sensors are currently offline.<br>
+            Please check back later or contact the engineering team.
+        </div>
+        <button class="modal-close" onclick="closeNoDataModal()">Got it</button>
+    </div>
+</div>
+
+<script>
+    function showNoDataModal(floorName) {
+        document.getElementById('modalBuildingName').textContent = floorName + ' — No Data';
+        document.getElementById('noDataModal').classList.add('active');
+    }
+
+    function closeNoDataModal() {
+        document.getElementById('noDataModal').classList.remove('active');
+    }
+
+    function selectFloor(buildingId, floor, devices, acu, acuLabel, href) {
+        const panel = document.getElementById('panel-' + buildingId);
+        const label = panel.querySelector('.selected-floor-label');
+        const devicesVal = document.getElementById(buildingId + '-devices');
+        const acuVal = document.getElementById(buildingId + '-acu');
+        const acuLabelEl = panel.querySelectorAll('.stat-label')[1];
+        const link = document.getElementById(buildingId + '-link');
+
+        label.textContent = 'Floor ' + floor + ' — Live Data';
+        devicesVal.textContent = devices;
+        acuVal.textContent = acu;
+        acuLabelEl.textContent = acuLabel + ' ON';
+        link.href = href;
+
+        // Update active button state
+        const card = document.getElementById('card-' + buildingId);
+        const buttons = card.querySelectorAll('.floor-btn');
+        buttons.forEach(btn => {
+            if (btn.textContent.trim() === floor && !btn.classList.contains('no-data')) {
+                btn.classList.add('active');
+            } else if (!btn.classList.contains('no-data')) {
+                btn.classList.remove('active');
+            }
+        });
+    }
+
+    document.getElementById('noDataModal').addEventListener('click', function(e) {
+        if (e.target === this) closeNoDataModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeNoDataModal();
+    });
+</script>

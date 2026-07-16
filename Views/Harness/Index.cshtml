@@ -1,0 +1,141 @@
+﻿@using IoT_Engineering_Dashboard.Models.Harness
+@model IoT_Engineering_Dashboard.Models.Harness.HarnessModel
+
+@{
+    ViewData["Title"] = "Harness Machine Monitoring Dashboard";
+}
+
+<link rel="stylesheet" href="~/css/Harness/Harness.css" asp-append-version="true" />
+<script>
+    let isFetching = false;
+
+    async function fetchDashboardData() {
+
+        if (isFetching) return; // Prevent overlapping calls
+        isFetching = true;
+
+        try {
+            const response = await fetch('/Harness/GetMachineData');
+            const data = await response.json();
+
+            // Update Top Stats Only (No Full Reload)
+            document.getElementById('activeMachines').innerText =
+                `${data.activeMachines} / ${data.totalMachines}`;
+
+            document.getElementById('totalQuantity').innerText =
+                data.totalQuantity;
+
+            document.getElementById('totalCount').innerText =
+                data.totalCount;
+
+            const container = document.getElementById('machineContainer');
+
+            data.machines.forEach(machine => {
+
+                let cardId = `machine-${machine.machineID}`;
+                let card = document.getElementById(cardId);
+
+                let borderColor = 'border-secondary';
+                let badgeClass = 'bg-secondary';
+
+                switch(machine.status) {
+                    case 'Operational': borderColor='border-success'; badgeClass='bg-success'; break;
+                    case 'Down': borderColor='border-danger'; badgeClass='bg-danger'; break;
+                    case 'Monitoring': borderColor='border-primary'; badgeClass='bg-primary'; break;
+                    case 'For Repair': borderColor='border-warning'; badgeClass='bg-warning'; break;
+                }
+
+                if(card) {
+                    // Only update values
+                    card.className = `card ${borderColor} h-100 p-3`;
+                    card.querySelector('.status-badge').className = `badge ${badgeClass} status-badge`;
+                    card.querySelector('.status-badge').innerText = machine.status;
+                    card.querySelector('.quantity').innerText = machine.quantity;
+                    card.querySelector('.count').innerText = machine.count;
+                } else {
+                    // Create card if it doesn’t exist
+                    container.innerHTML += `
+                        <div class="machine-card">
+                            <div id="${cardId}" class="card ${borderColor} h-100 p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="fw-bold mb-0">${machine.machineID}</h5>
+                                    <span class="badge ${badgeClass} status-badge">${machine.status}</span>
+                                </div>
+                                <p class="text-muted mb-1">${machine.model}</p>
+                                <p class="small mb-1"><strong>Applicator:</strong> ${machine.applicator}</p>
+                                <p class="small mb-3"><strong>Shop Order:</strong> ${machine.shopOrder}</p>
+                                <div class="d-flex justify-content-between pt-2 border-top">
+                                    <div>
+                                        <p class="text-muted mb-0 small">Quantity</p>
+                                        <h5 class="fw-bold quantity">${machine.quantity}</h5>
+                                    </div>
+                                    <div>
+                                        <p class="text-muted mb-0 small">Count</p>
+                                        <h5 class="fw-bold count">${machine.count}</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
+        }
+
+        isFetching = false;
+    }
+
+    // Run every 2 seconds
+    setInterval(fetchDashboardData, 2000);
+
+    // Initial Load
+    fetchDashboardData();
+</script>
+<div class="container-fluid py-4 dashboard-container">
+
+    <!-- HEADER -->
+    <div class="dashboard-header mb-4">
+        <h2 class="fw-bold mb-1">Harness Machine Monitoring</h2>
+        <p class="mb-0">Real-time Production Monitoring Dashboard</p>
+    </div>
+
+    <!-- TOP STAT CARDS -->
+    <div class="row mb-4">
+        <div class="col-12 col-sm-6 col-md-4 mb-3">
+            <div class="card bg-light p-4 text-center">
+                <h6 class="text-muted">Active Machines</h6>
+                <h3 id="activeMachines" class="fw-bold">
+                    @ViewBag.ActiveMachines / @ViewBag.TotalMachines
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4 mb-3">
+            <div class="card bg-light p-4 text-center">
+                <h6 class="text-muted">Total Quantity</h6>
+                <h3 id="totalQuantity" class="fw-bold">
+                    @ViewBag.TotalQuantity
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4 mb-3">
+            <div class="card bg-light p-4 text-center">
+                <h6 class="text-muted">Total Count</h6>
+                <h3 id="totalCount" class="fw-bold">
+                    @ViewBag.TotalCount
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- MACHINE SECTION TITLE -->
+    <h4 class="fw-bold text-dark mb-3">Machine Status</h4>
+
+    <!-- MACHINE CARDS -->
+    <div class="d-flex flex-wrap" id="machineContainer">
+
+    </div>
+</div>

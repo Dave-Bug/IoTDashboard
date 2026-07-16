@@ -1,0 +1,28 @@
+﻿.custom-maintenance-alert {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    background: linear-gradient(90deg, #ffae00, #ffc107);
+    color: #212529;
+    padding: 15px 50px 15px 20px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.5s ease, opacity 0.5s ease;
+    opacity: 0;
+    transform: translateY(-100%);
+}
+
+    .custom-maintenance-alert.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .custom-maintenance-alert .btn-close {
+        position: absolute;
+        right: 20px;
+        top: 15px;
+    }

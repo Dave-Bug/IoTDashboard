@@ -1,0 +1,66 @@
+﻿@model IoT_Engineering_Dashboard.Models.Winding.SolderingMachine17
+
+<div class="dashboard-smc17">
+
+    <aside class="sidebar-smc17">
+
+        <div class="card-smc17 card-machine-name">
+            <h4>Soldering Machine 17</h4>
+            <img src="~/img/Background.png" class="machine-img" />
+        </div>
+
+        <div class="card-smc17 card-desc">
+            @{
+                string statusText = "Unknown";
+                string statusClass = "unknown";
+
+                if (Model?.fldRedPatLight == true)
+                {
+                    statusText = "Stop";
+                    statusClass = "stop";
+                }
+                else if (Model?.fldOrangePatLight == true)
+                {
+                    statusText = "StandBy";
+                    statusClass = "standby";
+                }
+                else if (Model?.fldGreenPatLight == true)
+                {
+                    statusText = "Operational";
+                    statusClass = "operational";
+                }
+            }
+
+            <div class="mc-status @statusClass">@statusText</div>
+
+            <div class="description">
+                <p><strong>Shoporder:</strong> @Model?.fldShopOrder</p>
+                <p><strong>Model:</strong> @Model?.fldProductType</p>
+                <p><strong>Planned Quantity:</strong> @Model?.fldPlannedQty</p>
+                <p><strong>Actual Quantity:</strong> @Model?.fldActualQty</p>
+                <p><strong>Flux Height:</strong> @Model?.fldFluxHeight mm</p>
+                <p><strong>Solder Height:</strong> @Model?.fldSolderHeight mm</p>
+                <p><strong>IP Address:</strong> 172.29.1.182</p>
+                <p><strong>Port No.:</strong> 8500</p>
+                <p><strong>ID Number:</strong> @Model?.fldPersonInCharge</p>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content card-smc17">
+
+        <!-- Tabs -->
+        <nav class="tabs">
+            <button class="tab active" onclick="loadTab('dashboard')">
+                DASHBOARD
+            </button>
+        </nav>
+
+        <!-- Tab Content -->
+        <section id="content-smc17">
+            @await Html.PartialAsync("~/Views/Winding/Tabs/dashboard.cshtml", Model)
+        </section>
+
+    </main>
+
+</div>

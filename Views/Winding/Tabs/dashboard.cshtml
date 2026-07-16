@@ -1,0 +1,264 @@
+﻿@model IoT_Engineering_Dashboard.Models.Winding.SolderingMachine17
+
+<h4>MR Devices — Status Monitoring</h4>
+
+<div class="mr-grid">
+
+    <!-- SOLDER CLEANER -->
+    <div class="mr-card @(Model?.fldSolderCleanerFE == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10100</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Solder Cleaner</div>
+        <div class="mr-sub">FE IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldSolderCleanerHP == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10101</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Solder Cleaner</div>
+        <div class="mr-sub">HP IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldSolderCleanerUp == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10102</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Solder Cleaner</div>
+        <div class="mr-sub">Up IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldSolderCleanerDown == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10103</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Solder Cleaner</div>
+        <div class="mr-sub">Down IoT</div>
+    </div>
+
+    <!-- HV TEST -->
+    <div class="mr-card @(Model?.fldHVTestUp == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10104</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">HV Test</div>
+        <div class="mr-sub">Up IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldHVTestDown == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10105</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">HV Test</div>
+        <div class="mr-sub">Down IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldHVGroundFE == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10106</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">HV Ground</div>
+        <div class="mr-sub">FE IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldHVGroundHP == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10107</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">HV Ground</div>
+        <div class="mr-sub">HP IoT</div>
+    </div>
+
+    <!-- RESISTANCE TEST -->
+    <div class="mr-card @(Model?.fldResistanceTestUp == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10108</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Resistance Test</div>
+        <div class="mr-sub">Up IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldResistanceTestDown == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10109</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Resistance Test</div>
+        <div class="mr-sub">Down IoT</div>
+    </div>
+
+    <!-- PRESS -->
+    <div class="mr-card @(Model?.fldPressUp == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10110</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Press</div>
+        <div class="mr-sub">Up IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldPressDown == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10111</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Press</div>
+        <div class="mr-sub">Down IoT</div>
+    </div>
+
+    <!-- AXIS -->
+    <div class="mr-card @(Model?.fldAxisIndexer == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10200</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Axis Indexer</div>
+        <div class="mr-sub">IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldAxisStopper == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10201</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Axis Stopper</div>
+        <div class="mr-sub">IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldAxisPress == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10202</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Axis Press</div>
+        <div class="mr-sub">IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldAxisFlux == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10203</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Axis Flux</div>
+        <div class="mr-sub">IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldAxisSolder == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10204</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Axis Solder</div>
+        <div class="mr-sub">IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldAxisStopperHVT == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10205</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Axis Stopper</div>
+        <div class="mr-sub">HVT IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldAxisStopperRT == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10206</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Axis Stopper</div>
+        <div class="mr-sub">RT IoT</div>
+    </div>
+
+    <div class="mr-card @(Model?.fldAxisCleaner == true ? "active" : "inactive")">
+        <div class="mr-header">
+            <span class="mr-id">MR10207</span>
+            <span class="mr-dot"></span>
+        </div>
+        <div class="mr-title">Axis Cleaner</div>
+        <div class="mr-sub">IoT</div>
+    </div>
+</div>
+<!-- NEW: Data Monitoring Section -->
+<h4>DM Devices — Data Monitoring</h4>
+
+<div class="data-table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Device</th>
+                <th>Comment</th>
+                <th>Data Type</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DM5070</td>
+                <td>Index Pos IoT</td>
+                <td><span class="badge decimal">DECIMAL</span></td>
+                <td>@Model.fldIndexPos</td>
+            </tr>
+
+            <tr>
+                <td>DM5080</td>
+                <td>Press Stopper Pos IoT</td>
+                <td><span class="badge decimal">DECIMAL</span></td>
+                <td>@Model.fldPressStopperPos</td>
+            </tr>
+
+            <tr>
+                <td>DM5090</td>
+                <td>Press Pos IoT</td>
+                <td><span class="badge decimal">DECIMAL</span></td>
+                <td>@Model.fldPressPos</td>
+            </tr>
+
+            <tr>
+                <td>DM5100</td>
+                <td>Flux Pos IoT</td>
+                <td><span class="badge decimal">DECIMAL</span></td>
+                <td>@Model.fldFluxPos</td>
+            </tr>
+
+            <tr>
+                <td>DM5110</td>
+                <td>Solder Pos IoT</td>
+                <td><span class="badge decimal">DECIMAL</span></td>
+                <td>@Model.fldSolderPos</td>
+            </tr>
+
+            <tr>
+                <td>DM5120</td>
+                <td>Cleaner Pos IoT</td>
+                <td><span class="badge signed">SIGNED DECIMAL</span></td>
+                <td>@Model.fldCleanerPos</td>
+            </tr>
+
+            <tr>
+                <td>DM5130</td>
+                <td>High Voltage Stopper IoT</td>
+                <td><span class="badge decimal">DECIMAL</span></td>
+                <td>@Model.fldHighVoltageStopper</td>
+            </tr>
+
+            <tr>
+                <td>DM5140</td>
+                <td>Resistance Stopper IoT</td>
+                <td><span class="badge decimal">DECIMAL</span></td>
+                <td>@Model.fldResistanceStopper</td>
+            </tr>
+
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,458 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - IoT Engineering Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="~/img/iot.svg">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Sidebar.css" asp-append-version="true" />  <!-- Sidebar -->
+    <link rel="stylesheet" href="~/IoT_Engineering_Dashboard.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/UnderMaintenance.css" asp-append-version="true" /> <!-- Under Maintenance Popup -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.12.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Side Panel -->
+        <nav id="sidebar">
+            <ul>
+                <li>
+                    <span class="logo">IoT Engineering<br />Dashboard</span>
+                    <button onclick=toggleSidebar() id="toggle-btn">
+                        <i class="bi bi-chevron-left fs-5"></i>
+                    </button>
+                </li>
+
+                <!--Power Monitoring -->
+                <li class="active">
+                    <a class="dropdown-btn" asp-area="" asp-controller="PowerMonitoring" asp-action="Index">
+                        <i class="bi bi-lightning-fill fs-5 pnl-title"></i>
+                        <span class="pe-section">Power Monitoring</span>
+                    </a>
+                </li>
+
+                <!--Air Monitoring -->
+                <li class="active">
+                    <a class="dropdown-btn" asp-area="" asp-controller="AirMonitoring" asp-action="Index">
+                        <i class="bi bi-wind fs-5 pnl-title"></i>
+                        <span class="pe-section">Air Monitoring</span>
+                    </a>
+                </li>
+
+                <li>
+                    <hr />
+                </li>
+
+                <li class="hidden-menu">
+                    <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house fs-5 pnl-title"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+
+                <li class="hidden-menu">
+                    <button onclick=toggleMainMenu(this) class="dropdown-btn">
+                        <i class="bi bi-droplet fs-5 pnl-title"></i>
+                        <span class="pe-section">P1FA Oil Proof</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <ul class="main-menu">
+                        <li>
+                            <a class="nav-link text-light" asp-area="" asp-controller="OilProofMachines" asp-action="EpoxyInjectionMachines">
+                                <i class="bi bi-toggles pnl-title"></i>
+                                <span>EIM Machine List</span>
+                            </a>
+                        </li>
+
+                        <!-- P1-O-EIM33 -->
+                        <li>
+                            <button onclick=toggleSubMenu(this) class="dropdown-btn">
+                                <i class="bi bi-columns-gap pnl-title"></i>
+                                <span>P1-O-EIM33</span>
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                            <ul class="sub-menu">
+                                <li>
+                                    <a class="nav-link text-light" asp-area="" asp-controller="Dashboard" asp-action="MC33_Dashboard">Dashboard</a>
+                                </li>
+                                <li>
+                                    <a class="nav-link text-light" asp-area="" asp-controller="Histogram" asp-action="ShowHistogram">Histogram</a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <!-- P1-O-EIM39 -->
+                        <li>
+                            <a href="javascript:void(0);" class="dropdown-btn" onclick="showMaintenanceAlert('P1-O-EIM39')">
+                                <i class="bi bi-columns-gap pnl-title"></i>
+                                <span>P1-O-EIM39</span>
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </li>
+
+                <li class="hidden-menu">
+                    <button onclick=toggleMainMenu(this) class="dropdown-btn">
+                        <i class="bi bi-gear fs-5 pnl-title"></i>
+                        <span class="pe-section">P1SA Winding</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <ul class="main-menu">
+                        <!-- Soldering Machine 17 -->
+                        <li>
+                            <a class="nav-link text-light" asp-area="" asp-controller="SolderingMachine17" asp-action="SolderingMachine17">
+
+                                @* <a href="javascript:void(0);" class="dropdown-btn" onclick="showMaintenanceAlert('Soldering Machine 17')"> *@
+                                <i class="bi bi-columns-gap pnl-title"></i>
+                                <span>Soldering Machine 17</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="hidden-menu">
+                    <button onclick=toggleMainMenu(this) class="dropdown-btn">
+                        <i class="bi bi-plug fs-5 pnl-title"></i>
+                        <span class="pe-section">P1FA Harness</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <ul class="main-menu">
+                        <!--Harness Monitoring -->
+                        <li>
+                            <a class="nav-link text-light" asp-area="" asp-controller="Harness" asp-action="Index">
+                                <i class="bi bi-columns-gap pnl-title"></i>
+                                <span>Harness Monitoring</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="hidden-menu">
+                    <a class="dropdown-btn" asp-area="" asp-controller="Humiseal" asp-action="Index">
+                        <i class="bi bi-motherboard fs-5 pnl-title"></i>
+                        <span class="pe-section">P1SA Circuit</span>
+
+                    </a>
+                </li>
+
+                <li class = "hidden-menu">
+                    <button onclick=toggleMainMenu(this) class="dropdown-btn">
+                        <i class="bi bi-fan fs-5 pnl-title"></i>
+                        <span class="pe-section">P1SA Molding</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <ul class="main-menu">
+                        <!--Harness Monitoring -->
+                        <li>
+                            <a class="dropdown-btn" asp-area="" asp-controller="Molding" asp-action="Dashboard">
+                                <i class="bi bi-columns-gap pnl-title"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                </li>
+                <li class="hidden-menu"
+                    id="codeSystemMenu"
+                    style="display:none;">
+
+                    <a class="dropdown-btn"
+                    asp-area=""
+                    asp-controller="Code"
+                    asp-action="Index">
+
+                        <i class="bi bi-pc-display-horizontal fs-5 pnl-title"></i>
+
+                        <span class="pe-section">
+                            Code System
+                        </span>
+
+                    </a>
+
+                </li>
+
+                <li class="hidden-menu">
+                    <a class="dropdown-btn" asp-area="" asp-controller="Press" asp-action="Index">
+                        <i class="bi bi-tools fs-5 pnl-title"></i>
+                        <span class="pe-section">P1SA Press</span>
+                    </a>
+                </li>
+
+                <li class="hidden-menu">
+                    <hr />
+                </li>
+
+                <li class="hidden-menu">
+                    <a class="dropdown-btn" asp-area="" asp-controller="PCpinger" asp-action="Index">
+                        <i class="bi bi-pc-display-horizontal fs-5 pnl-title"></i>
+                        <span class="pe-section">IP Network Pinger</span>
+                    </a>
+                </li>
+
+                <li class="hidden-menu">
+                    <button onclick=toggleMainMenu(this) class="dropdown-btn">
+                        <i class="bi bi-thermometer-sun fs-5 pnl-title"></i>
+                        <span class="pe-section">Temp and Humidity</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <ul class="main-menu">
+                        <li>
+                            <a class="nav-link text-light" asp-area="" asp-controller="TempandHumidityDashboard" asp-action="Dashboard">
+                                <i class="bi bi-columns-gap pnl-title"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                </li>
+
+                <li>
+                </li>
+                
+
+                <li>
+                    <a class="dropdown-btn" href="http://pepiems.sdp.com/Login.aspx">
+                        <i class="bi bi-box fs-5 pnl-title"></i>
+                        <span class="pe-section">EMS</span>
+                    </a>
+                </li>
+                <li class="hidden-menu">
+                    <hr />
+                </li>
+                <li class="hidden-menu">
+                    <button onclick="toggleMainMenu(this)" class="dropdown-btn">
+                        <i class="bi bi-gear fs-5 pnl-title"></i>
+                        <span class="pe-section">What's New</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <ul class="main-menu">
+                        <li>
+                            <a class="nav-link text-light" asp-area="" asp-controller="WhatsNew" asp-action="WhatsNew">
+                                <i class="bi bi-columns-gap pnl-title"></i>
+                                <span>Updates</span>
+                            </a>
+                        </li>
+                        <li id="adminMenu">
+                            <a class="nav-link text-light" asp-area="" asp-controller="WhatsNewAdmin" asp-action="Admin">
+                                <i class="bi bi-columns-gap pnl-title"></i>
+                                <span>Admin</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>        <!-- End Side Panel -->
+
+        <div class="custom-container">
+            <main role="main" class="pb-3">
+                <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+
+    <!-- Under Maintenance Message -->
+    <div id="maintenanceAlert" class="custom-maintenance-alert d-none">
+        🚧 <strong><span id="alertTarget"></span></strong> is currently under maintenance. Please check back later.
+        <button type="button" class="btn-close" onclick="closeAlert()" aria-label="Close"></button>
+    </div>
+    <!-- END - Under Maintenance Message -->
+    <!-- <script src="~/lib/jquery/dist/jquery.min.js"></script> -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/Sidebar.js" asp-append-version="true"></script> <!-- Sidebar -->
+    <script src="~/js/UnderMaintenance.js" asp-append-version="true"></script> <!-- Under Maintenance Popup -->
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        document.addEventListener("click", function (e) {
+    if (e.target.closest("#confirmExportBtn")) {
+        e.preventDefault(); // Prevent any default button behavior
+        
+        // Get time scale from modal radio buttons
+        const scaleRadio = document.querySelector('input[name="scale"]:checked');
+        const scale = scaleRadio ? scaleRadio.value : "1";
+        
+        // Get values to export from modal checkboxes
+        const valueCheckboxes = document.querySelectorAll('input[name="exportValues"]:checked');
+        const values = Array.from(valueCheckboxes).map(cb => cb.value);
+        
+        // Validate at least one value is selected
+        if (values.length === 0) {
+            alert("Please select at least one parameter to export (Voltage, Current, or Active Power).");
+            return;
+        }
+
+        // Get date range from modal datetime-local inputs
+        const fromDateInput = document.getElementById("exportFromDate");
+        const toDateInput = document.getElementById("exportToDate");
+        const fromDate = fromDateInput?.value;
+        const toDate = toDateInput?.value;
+
+        // Validate dates
+        if (!fromDate || !toDate) {
+            alert("Please select both From and To dates.");
+            return;
+        }
+
+        if (new Date(fromDate) > new Date(toDate)) {
+            alert("From date cannot be later than To date.");
+            return;
+        }
+
+        // Debug logging
+        console.log("Export Excel clicked!", { 
+            scale, 
+            values, 
+            valuesJoined: values.join(','),
+            fromDate, 
+            toDate 
+        });
+
+        // Build query string - ensure proper encoding
+        const params = new URLSearchParams();
+        params.append("scale", scale);
+        params.append("values", values.join(','));
+        params.append("fromDate", fromDate);
+        params.append("toDate", toDate);
+
+        const queryString = params.toString();
+        const exportUrl = `/PowerMonitoring/ExportPQAnalysisExcel?${queryString}`;
+        
+        console.log("Export URL:", exportUrl);
+
+        // Trigger file download
+        window.location.href = exportUrl;
+        
+        // Optional: Close the modal after export starts
+        const modal = bootstrap.Modal.getInstance(document.getElementById('exportModal'));
+        if (modal) {
+            modal.hide();
+        }
+    }
+});
+    </script>
+    <script>
+
+    const sequences = {
+        PEPI: "PEPI",
+        NATHAN: "NATHAN",
+        HIDDEN: "HIDDEN"
+    };
+
+    let buffer = "";
+
+    document.addEventListener("keydown", function (e) {
+
+        // =====================================
+        // ESC = RELOAD
+        // =====================================
+
+        if (e.key === "Escape") {
+
+            console.log("🔄 Reloading...");
+            location.reload();
+            return;
+        }
+
+        // Ignore special keys
+        if (e.key.length !== 1) return;
+
+        // Add typed key
+        buffer += e.key.toUpperCase();
+
+        // Limit buffer size
+        if (buffer.length > 20) {
+            buffer = buffer.slice(-20);
+        }
+
+        // =====================================
+        // PEPI = TOGGLE HIDDEN MENUS
+        // =====================================
+
+        if (buffer.endsWith(sequences.PEPI)) {
+
+            document.querySelectorAll(".hidden-menu")
+                .forEach(menu => {
+
+                    menu.style.display =
+                        (menu.style.display === "none" ||
+                         menu.style.display === "")
+                            ? "block"
+                            : "none";
+                });
+
+            console.log("✅ PEPI Activated");
+
+            buffer = "";
+        }
+
+        // =====================================
+        // NATHAN = FORCE ADMIN MENU
+        // =====================================
+
+        if (buffer.endsWith(sequences.NATHAN)) {
+
+            const adminMenu =
+                document.getElementById("adminMenu");
+
+            if (adminMenu) {
+
+                document.querySelectorAll(".hidden-menu")
+                    .forEach(el => {
+                        el.style.display = "block";
+                    });
+
+                document.querySelectorAll(".main-menu")
+                    .forEach(el => {
+                        el.style.display = "block";
+                    });
+
+                adminMenu.style.setProperty(
+                    "display",
+                    "list-item",
+                    "important"
+                );
+
+                console.log("✅ Admin Menu Visible");
+            }
+
+            buffer = "";
+        }
+
+        // =====================================
+        // HIDDEN = SHOW SECRET MENU
+        // =====================================
+
+        if (buffer.endsWith(sequences.HIDDEN)) {
+
+            const secretMenu =
+                document.getElementById("codeSystemMenu");
+
+            if (secretMenu) {
+
+                // TOGGLE SHOW/HIDE
+                secretMenu.style.display =
+                    (secretMenu.style.display === "none" ||
+                     secretMenu.style.display === "")
+                        ? "block"
+                        : "none";
+
+                console.log("✅ Secret Menu Toggled");
+            }
+
+            buffer = "";
+        }
+
+    });
+
+</script>
+</body>
+
+
+</html>

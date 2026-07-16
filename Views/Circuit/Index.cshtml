@@ -1,0 +1,412 @@
+﻿<!-- Humiseal Laser Removal Page-->
+@{
+    ViewData["Title"] = "Circuit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model IoT_Engineering_Dashboard.Models.CircuitModel
+
+<link rel="stylesheet" href="~/css/Circuit/circuit.css" asp-append-version="true" />
+
+<!-- Current Program Running -->
+<div class="current-program">
+    <div class="program">
+        <div class="run-label">Current Item Number:</div>
+        <div class="run-value">@Model.CurrentRunning[0].fldItemNo</div>
+    </div>
+
+    <div class="program">
+        <div class="run-label">Current Number of Acquisitions:</div>
+        <div class="run-value">@Model.CurrentRunning[0].fldAcquisitions</div>
+    </div>
+
+    <div class="program">
+        <div class="run-label">Current Laser PRG. Name:</div>
+        <div class="run-value">@Model.CurrentRunning[0].fldLaserPRGName</div>
+    </div>
+
+    <div class="program">
+        <div class="run-label">Current Laser PRG No.:</div>
+        <div class="run-value">@Model.CurrentRunning[0].fldLaserPRGNo</div>
+    </div>
+
+    <div class="program">
+        <div class="run-label">Current Camera PRG Name:</div>
+        <div class="run-value">@Model.CurrentRunning[0].fldCameraPRGName</div>
+    </div>
+
+    <div class="program">
+        <div class="run-label">Status:</div>
+        <div class="run-value">@Model.CurrentRunning[0].fldStatus</div>
+    </div>
+
+    <div class="program">
+        <div class="run-label">CT:</div>
+        <div class="run-value">@Model.CurrentRunning[0].fldCycleTime</div>
+    </div>
+</div>
+
+<!-- Error Counter Container -->
+<div class="error-container">
+    <!-- EMG Stop -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">EMG Stop</div>
+            <div class="desc">Emergency Stop</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9000</div>
+            <div class="icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        </div>
+    </div>
+
+    <!-- IAI Abn. -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">IAI Abn.</div>
+            <div class="desc">IAI Abnormality</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9001</div>
+            <div class="icon"><i class="bi bi-activity"></i></div>
+        </div>
+    </div>
+
+    <!-- CV Abn. -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">CV Abn.</div>
+            <div class="desc">CV Abnormality</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9002</div>
+            <div class="icon"><i class="bi bi-x-diamond-fill"></i></div>
+        </div>
+    </div>
+
+    <!-- Laser (MD-U) Abn. -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Laser (MD-U) Abn.</div>
+            <div class="desc">Laser (MD-U) abnormality</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9003</div>
+            <div class="icon"><i class="bi bi-three-dots"></i></div>
+        </div>
+    </div>
+
+    <!-- Cam (XG-X) Abn. -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Cam (XG-X) Abn.</div>
+            <div class="desc">Camera (XG-X) abnormalit</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9004</div>
+            <div class="icon"><i class="bi bi-camera-video-off"></i></div>
+        </div>
+    </div>
+
+    <!-- F-Door Open -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">F-Door Open</div>
+            <div class="desc">Front door open</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9005</div>
+            <div class="icon"><i class="bi bi-door-open"></i></div>
+        </div>
+    </div>
+
+    <!-- Cover Open -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Cover Open</div>
+            <div class="desc">Cover Open</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9006</div>
+            <div class="icon"><i class="bi bi-box-arrow-up"></i></div>
+        </div>
+    </div>
+
+    <!-- Model Srch Fail -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Model Srch Fail</div>
+            <div class="desc">Model search failure</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9010</div>
+            <div class="icon"><i class="bi bi-search"></i></div>
+        </div>
+    </div>
+
+    <!-- Cam Cmd Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Cam Cmd Err</div>
+            <div class="desc">Camera Cmd error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9011</div>
+            <div class="icon"><i class="bi bi-webcam"></i></div>
+        </div>
+    </div>
+
+    <!-- Cam Read Fail -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Cam Read Fail</div>
+            <div class="desc">Camera reading failure</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9012</div>
+            <div class="icon"><i class="bi bi-camera-reels"></i></div>
+        </div>
+    </div>
+
+    <!-- Cam Cmd Conn Timeout -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Cam Cmd Conn Timeout</div>
+            <div class="desc">Timeout Camera command connection</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9013</div>
+            <div class="icon"><i class="bi bi-camera"></i></div>
+        </div>
+    </div>
+
+    <!-- Cam Rec Mark NG -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Cam Rec Mark NG</div>
+            <div class="desc">Camera Recognition Mark NG evaluation</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9014</div>
+            <div class="icon"><i class="bi bi-camera2"></i></div>
+        </div>
+    </div>
+
+    <!-- Laser PRG Switch Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Laser PRG Switch Err</div>
+            <div class="desc">Laser PRG. switching request error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9100</div>
+            <div class="icon"><i class="bi bi-toggles"></i></div>
+        </div>
+    </div>
+
+    <!-- Laser Mark Req Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Laser Mark Req Err</div>
+            <div class="desc">Laser marking request error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9101</div>
+            <div class="icon"><i class="bi bi-bookmarks-fill"></i></div>
+        </div>
+    </div>
+
+    <!-- Laser Cmd Comm Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Laser Cmd Comm Err</div>
+            <div class="desc">Laser command comm error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9102</div>
+            <div class="icon"><i class="bi bi-broadcast"></i></div>
+        </div>
+    </div>
+
+    <!-- Laser Cmd Timeout -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Laser Cmd Timeout</div>
+            <div class="desc">Laser command communication time out</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9103</div>
+            <div class="icon"><i class="bi bi-highlights"></i></div>
+        </div>
+    </div>
+
+    <!-- Laser WP Adj Mismatch -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Laser WP Adj Mismatch</div>
+            <div class="desc">Laser command work pos. adj. data mismatch</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9104</div>
+            <div class="icon"><i class="bi bi-dash-circle-dotted"></i></div>
+        </div>
+    </div>
+
+    <!-- PCB Load Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">PCB Load Err</div>
+            <div class="desc">Printed circuit board loading error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9200</div>
+            <div class="icon"><i class="bi bi-kanban"></i></div>
+        </div>
+    </div>
+
+    <!-- PCB Unload Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">PCB Unload Err</div>
+            <div class="desc">Printed circuit board unloading error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9201</div>
+            <div class="icon"><i class="bi bi-motherboard"></i></div>
+        </div>
+    </div>
+
+    <!-- R Shutter Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">R Shutter Err</div>
+            <div class="desc">Right shutter error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9300</div>
+            <div class="icon"><i class="bi bi-chevron-bar-right"></i></div>
+        </div>
+    </div>
+
+    <!-- L Shutter Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">L Shutter Err</div>
+            <div class="desc">Left shutter error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9301</div>
+            <div class="icon"><i class="bi bi-chevron-bar-left"></i></div>
+        </div>
+    </div>
+
+    <!-- PCB Stopper Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">PCB Stopper Err</div>
+            <div class="desc">Printed circuit board stopper error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9302</div>
+            <div class="icon"><i class="bi bi-motherboard-fill"></i></div>
+        </div>
+    </div>
+
+    <!-- Backup Err -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Backup Err</div>
+            <div class="desc">Backup error</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9303</div>
+            <div class="icon"><i class="bi bi-backpack4"></i></div>
+        </div>
+    </div>
+
+    <!-- Start Time PCB Inside -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Start Time PCB Inside</div>
+            <div class="desc">Op. start time eqpt. inside PCB available</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9400</div>
+            <div class="icon"><i class="bi bi-command"></i></div>
+        </div>
+    </div>
+    
+    <!-- Prod Vol Mismatch -->
+    <div class="error-card card-gray">
+        <div class="top">
+            <div class="name">Prod Vol Mismatch</div>
+            <div class="desc">Production volume mismatch</div>
+            <div class="count">@Model.ErrorCounter.Count_MR9401</div>
+            <div class="icon"><i class="bi bi-volume-up"></i></div>
+        </div>
+    </div>
+
+</div>
+
+
+<link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.dataTables.css" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.2/js/dataTables.js"></script>
+
+<!-- Flatpickr core CSS and JS -->
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<!-- MonthSelect Plugin -->
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <div class="lbl-error">Error Logs</div>
+    <form method="get" asp-controller="Humiseal" asp-action="Index">
+        <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <input id="monthPicker" name="selectedMonth" class="form-control" placeholder="MM/YYYY" style="width: 120px;" />
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a class="btn btn-secondary" asp-area="" asp-controller="Humiseal" asp-action="LiveMonitoring"><i class="bi bi-camera-reels"></i></a>
+        </div>
+    </form>
+</div>
+
+<table id="errorLogs" class="display table table-striped">
+    <thead>
+        <tr>
+            <th>Device No</th>
+            <th>Error Message</th>
+            <th>Downtime</th>
+            <th>Uptime</th>
+			<th>Duration</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.ErrorLogs)
+        {
+            string errorMsg = item.fldDeviceNo switch
+            {
+                "MR9000" => "Emergency Stop",
+                "MR9001" => "IAI Abonormality",
+                "MR9002" => "CV Abnormality",
+                "MR9003" => "Laser (MD-U) abnormality",
+                "MR9004" => "Camera (XG-X) abnormality",
+                "MR9005" => "Front door open",
+                "MR9006" => "Cover Open",
+                "MR9010" => "Model search failure",
+                "MR9011" => "Camea Cmd error",
+                "MR9012" => "Camera reading failure",
+                "MR9013" => "Timeout Camera command connection",
+                "MR9014" => "Camera Recognition Mark NG evaluation",
+                "MR9100" => "Laser PRG. switching request error",
+                "MR9101" => "Laser marking request error",
+                "MR9102" => "Laser command comm error",
+                "MR9103" => "Laser command communication time out",
+                "MR9104" => "Laser command work position adjustment data mismatch",
+                "MR9200" => "Printed circuit board loading error",
+                "MR9201" => "Printed circuit board unloading error",
+                "MR9300" => "Right shutter error",
+                "MR9301" => "Left shutter error",
+                "MR9302" => "Printed circuit board stopper error",
+                "MR9303" => "Backup error",
+                "MR9400" => "Operation start time equipment inside printed circuit board available",
+                "MR9401" => "Production volume mismatch",
+                        _ => "card-gray"
+            };
+
+            TimeSpan? duration = (@item.fldUptime - @item.fldDowntime);
+            string formatedDuration = (duration ?? TimeSpan.Zero).ToString(@"hh\:mm\:ss\.ff");
+
+            <tr>
+                <td>@item.fldDeviceNo</td>
+                <td>@errorMsg</td>
+                <td>@(item.fldDowntime?.ToString("yyyy-MM-dd HH:mm:ss") ?? "N/A")</td>
+                <td>@(item.fldUptime?.ToString("yyyy-MM-dd HH:mm:ss") ?? "N/A")</td>
+                <td>@formatedDuration</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    $(document).ready(function () {
+        $('#errorLogs').DataTable({
+            "order": [2, 'desc']  // Sort by the 'Downtime'
+        });
+    });
+</script>
+
+<script>
+    flatpickr("#monthPicker", {
+        dateFormat: "m/Y",
+        plugins: [
+            new monthSelectPlugin({
+                shorthand: true, // display shorthand month names
+                dateFormat: "m/Y", // format submitted to the server
+                altFormat: "F Y" // human-friendly display format
+            })
+        ],
+        onChange: function(selectedDates, dateStr, instance) {
+            document.getElementById("monthPicker").value = dateStr;
+        }
+    });
+
+    // Set the value back from server (if filtering is already done)
+    const selected = '@ViewBag.SelectedMonth';
+    if (selected) {
+        document.getElementById("monthPicker").value = selected;
+    }
+</script>

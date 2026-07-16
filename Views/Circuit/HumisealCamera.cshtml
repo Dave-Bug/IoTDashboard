@@ -1,0 +1,14 @@
+﻿@{
+    ViewData["Title"] = "Live Monitoring";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Circuit/Camera.css" asp-append-version="true" />
+
+<h1 style="text-align: center;">Live Monitoring</h1>
+
+<div class="video-container">
+    <div class="stream-frame">
+        <img src="http://172.29.2.51:8080/?action=stream" alt="Live Stream" />
+    </div>
+</div>

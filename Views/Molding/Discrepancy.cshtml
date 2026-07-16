@@ -1,0 +1,242 @@
+﻿@model List<IoT_Engineering_Dashboard.Controllers.Molding.DiscrepancyController.DiscrepancyGroupViewModel>
+
+@{
+    ViewData["Title"] = "Molding Discrepancy";
+    var machineId = ViewBag.MachineId as string ?? "";
+    var source = ViewBag.Source as string ?? "";
+
+    var backUrl = source == "dashboard"
+        ? "/Molding/Dashboard"
+        : $"/Molding/MachineDetails?machineId={machineId}";
+}
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Molding Discrepancy</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Molding/Molding.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Molding/Discrepancies.css" asp-append-version="true" />
+
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-header-inner">
+            <div class="page-header-left">
+                <h2>Fill Time Discrepancy Monitor</h2>
+                <p>Detect abnormal fill time behavior using ±10% tolerance</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="machine-badge">
+                    <i class="bi bi-cpu-fill"></i>
+                    @machineId
+                </div>
+                <a href="@backUrl" class="back-btn">
+    <i class="bi bi-arrow-left"></i> Back
+</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-container">
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text"
+               id="modelSearch"
+               placeholder="Search model..." />
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+
+        <div class="form-check">
+            <input class="form-check-input"
+                   type="radio"
+                   name="discType"
+                   value="filltime"
+                   @(ViewBag.Type == "filltime" ? "checked" : "")
+                   onchange="changeType(this.value)">
+
+            <label class="form-check-label">
+                Fill Time
+            </label>
+        </div>
+
+        <div class="form-check">
+            <input class="form-check-input"
+                   type="radio"
+                   name="discType"
+                   value="tempzones"
+                   @(ViewBag.Type == "tempzones" ? "checked" : "")
+                   onchange="changeType(this.value)">
+
+            <label class="form-check-label">
+                Temp Zones
+            </label>
+        </div>
+
+        <button class="meta-btn"
+                onclick="showMoldData()">
+            <i class="bi bi-journal-code"></i>
+            See Mold Data
+        </button>
+
+    </div>
+
+</div>
+
+        <!-- Summary Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Total Models</div>
+                <div class="stat-value">@(Model?.Count ?? 0)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Errors</div>
+                <div class="stat-value danger">@(Model?.Sum(x => x.TotalErrors) ?? 0)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Critical (>10)</div>
+                <div class="stat-value danger">@(Model?.Count(x => x.TotalErrors > 10) ?? 0)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Warning (≤10)</div>
+                <div class="stat-value warning">@(Model?.Count(x => x.TotalErrors > 0 && x.TotalErrors <= 10) ?? 0)</div>
+            </div>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var item = Model[i];
+                var uniqueId = $"disc_{i}_{item.MoldName.Replace(" ", "_").Replace("/", "_")}";
+                
+                // Calculate per-model high/low counts
+                var highCount = item.Items.Count(x => x.Status == "HIGH");
+                var lowCount = item.Items.Count(x => x.Status == "LOW");
+                var isCritical = item.TotalErrors > 10;
+                var isWarning = item.TotalErrors > 0 && item.TotalErrors <= 10;
+
+                <div class="disc-item @(isCritical ? "critical" : isWarning ? "warning-level" : "")">
+
+                    <!-- Card Header -->
+                    <div class="disc-title" data-target="@uniqueId">
+                        <div class="disc-title-left">
+                            <div class="status-dot @(isCritical ? "critical-dot" : "warning-dot")"></div>
+                            <div>
+                                <div style="display: flex; align-items: center;">
+                                    <span class="model-name">@item.MoldName</span>
+                                    @if (isCritical)
+                                    {
+                                        <span class="severity-label critical">Critical</span>
+                                    }
+                                    else if (isWarning)
+                                    {
+                                        <span class="severity-label warning">Warning</span>
+                                    }
+                                </div>
+                                <div class="model-meta">
+                                    <span>Mean: <strong>@item.Mean sec</strong></span>
+                                    <span>•</span>
+                                    <span><i class="bi bi-calendar-event" style="font-size: 10px;"></i> @item.StartDate → @item.EndDate</span>
+                                </div>
+                                <!-- Per-model High/Low summary -->
+                                <div class="model-summary">
+                                    <span class="summary-badge high">
+                                        <i class="bi bi-arrow-up-short"></i> @highCount High
+                                    </span>
+                                    <span class="summary-badge low">
+                                        <i class="bi bi-arrow-down-short"></i> @lowCount Low
+                                    </span>
+                                    <span class="summary-badge total">
+                                        <i class="bi bi-list-ul"></i> @item.TotalErrors Total
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="disc-title-right">
+                            <span class="error-count">@item.TotalErrors Errors</span>
+                            <i class="bi bi-chevron-down arrow-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div id="@uniqueId" class="disc-body">
+                        <div class="disc-body-inner">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Shot</th>
+                                        <th>
+                                            @(ViewBag.Type == "tempzones"
+                                                ? "Temperature"
+                                                : "Fill Time")
+                                        </th>
+                                        <th>Status</th>
+                                         <th>
+                                            @(ViewBag.Type == "tempzones" ? "Zone" : "Deviation")
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var d in item.Items)
+                                    {
+                                        <tr>
+                                            <td><span class="shot-badge">@d.Shot</span></td>
+                                            <td class="mono-value">
+                                                @d.Value
+                                                @(ViewBag.Type == "tempzones"
+                                                    ? "°C"
+                                                    : "sec")
+                                            </td>
+                                            <td>
+                                                <span class="status-tag @(d.Status == "HIGH" ? "high" : "low")">
+                                                    @d.Status
+                                                </span>
+                                            </td>
+                                            <td class="deviation @(d.Status == "HIGH" ? "high" : "low")">
+                                                @(ViewBag.Type == "tempzones" ? d.Zone : d.Deviation)
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-check-circle"></i>
+                <h4>No discrepancies detected</h4>
+                <p>All fill times are within acceptable tolerance.</p>
+            </div>
+        }
+
+    </div>
+<script src="~/js/Molding/Discrepancies.js" asp-append-version="true"></script>
+<script>
+    // ✅ ONE declaration only, at the top
+    const machineId = "@Html.Raw(machineId)";
+    function showMoldData() {
+        window.location.href = `/MoldData/MoldData?machineId=${encodeURIComponent(machineId)}`;
+    }
+
+   function changeType(type) {
+    const source = "@Html.Raw(source)";  // already available from Razor
+    window.location.href =
+        `/Discrepancy/Discrepancy?machineId=${encodeURIComponent(machineId)}&type=${type}&source=${encodeURIComponent(source)}`;
+}
+</script>
+
+

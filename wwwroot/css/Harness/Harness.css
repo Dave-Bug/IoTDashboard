@@ -1,0 +1,180 @@
+﻿body {
+    background: linear-gradient(135deg, #eef2f7, #f8f9fa);
+    font-family: "Segoe UI", sans-serif;
+    margin: 0;
+}
+
+/* ============================= */
+/* Dashboard Header Styling */
+/* ============================= */
+
+h2.fw-bold {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+h4.fw-bold {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* ============================= */
+/* Stats Cards (Top Summary) */
+/* ============================= */
+
+.card.bg-light {
+    border: none;
+    border-radius: 14px;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+    .card.bg-light:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+/* ============================= */
+/* Machine Cards */
+/* ============================= */
+
+.card {
+    border-radius: 14px;
+    border-width: 3px !important;
+    font-size: 0.75rem;
+    transition: all 0.25s ease;
+    background: #ffffff;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Card text sizes */
+    .card h5 {
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .card .badge {
+        font-size: 0.7rem;
+        padding: 5px 10px;
+        border-radius: 20px;
+    }
+
+    .card p,
+    .card .text-muted,
+    .card h6 {
+        font-size: 0.75rem;
+    }
+
+/* ============================= */
+/* Status Border Colors */
+/* ============================= */
+
+.border-success {
+    border-color: #28a745 !important;
+}
+
+.border-danger {
+    border-color: #dc3545 !important;
+}
+
+.border-primary {
+    border-color: #0d6efd !important;
+}
+
+.border-warning {
+    border-color: #ffc107 !important;
+}
+
+/* ============================= */
+/* Status Badge Colors (Better Visual Match) */
+/* ============================= */
+
+.badge.bg-primary {
+    background-color: #e7f1ff !important;
+    color: #0d6efd !important;
+}
+
+.badge.bg-success {
+    background-color: #d1e7dd !important;
+    color: #0f5132 !important;
+}
+
+.badge.bg-danger {
+    background-color: #f8d7da !important;
+    color: #842029 !important;
+}
+
+.badge.bg-warning {
+    background-color: #fff3cd !important;
+    color: #664d03 !important;
+}
+
+/* ============================= */
+/* Machine Card Layout - 7 per row */
+/* ============================= */
+
+.machine-card {
+    flex: 0 0 14.2857%; /* 100 / 7 */
+    max-width: 14.2857%;
+    padding-left: 6px;
+    padding-right: 6px;
+    margin-bottom: 12px;
+}
+/* ============================= */
+/* Responsive Layout */
+/* ============================= */
+
+@media (max-width: 1200px) {
+    .machine-card {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+}
+
+@media (max-width: 768px) {
+    .machine-card {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (max-width: 576px) {
+    .machine-card {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* ============================= */
+/* Container Font Control */
+/* ============================= */
+
+.container-fluid {
+    font-size: 0.95rem;
+}
+
+/* ============================= */
+/* Smooth Fade Animation on Refresh */
+/* ============================= */
+
+.machine-card .card {
+    animation: fadeIn 0.35s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}

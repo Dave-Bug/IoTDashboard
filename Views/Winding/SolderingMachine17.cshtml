@@ -1,0 +1,24 @@
+﻿@model IoT_Engineering_Dashboard.Models.Winding.SolderingMachine17
+
+@{
+    ViewData["Title"] = "ASM17";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Winding/SolderingMachine17.css" />
+
+
+<div id="machineContainer">
+    @await Html.PartialAsync("~/Views/Winding/SolderingMachine17/_SolderingMachine17Content.cshtml", Model)
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    function refreshMachine() {
+        $("#machineContainer").load("/SolderingMachine17/Refresh");
+    }
+
+    setInterval(refreshMachine, 1000);
+
+</script>

@@ -1,0 +1,156 @@
+﻿:root {
+    /*--clr-green: #28a745;
+    --clr-blue: #007bff;
+    --clr-yellow: #ffc107;
+    --clr-red: #dc3545;
+    --clr-gray: #6c757d;
+    --clr-orange: #f97a00;
+    --clr-purple: #a55b4b;*/
+
+    --clr-green: #639435;
+    --clr-blue: #1E3085;
+    --clr-yellow: #E5C331;
+    --clr-red: #A62E20;
+    --clr-gray: #6c757d;
+    --clr-orange: #E57405;
+    --clr-purple: #69146B;
+}
+
+/* Counter */
+.error-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 50px;
+}
+
+.error-card {
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+   /* height: 95px;*/ /* Set consistent card height */
+   height: 120px;
+    display: flex;
+    flex-direction: column;
+}
+
+    .error-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .error-card .top {
+        position: relative; /* for absolutely positioned icon */
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr auto;
+        grid-template-rows: repeat(6, auto);
+        gap: 0;
+        padding: 10px 10px 0;
+        flex: 1;
+        overflow: hidden;
+    }
+
+        .error-card .top .name {
+            grid-column: span 4 / span 4;
+            grid-row: span 3 / span 3;
+            font-size: 12px;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+        }
+
+        .error-card .top .desc {
+            grid-column: span 4 / span 4;
+            grid-row: span 2 / span 2;
+            grid-column-start: 1;
+            grid-row-start: 4;
+            font-size: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .error-card .top .count {
+            grid-column: span 4 / span 4;
+            grid-column-start: 1;
+            grid-row-start: 6;
+            margin: 0 0 12px;
+            font-size: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .error-card .top .icon {
+            position: absolute;
+            top: 50%;
+            right: 10px; /* place near the right edge */
+            transform: translateY(-50%);
+            font-size: 45px;
+            color: rgb(0, 0, 0);
+            opacity: 0.1;
+            text-align: center;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .error-card .top .name,
+        .error-card .top .desc,
+        .error-card .top .count {
+            position: relative;
+            z-index: 1;
+        }
+
+.card-gray {
+    background-color: var(--clr-gray);
+}
+
+.card-red {
+    background-color: var(--clr-red);
+}
+.card-blue {
+    background-color: var(--clr-blue);
+}
+
+.card-yellow {
+    background-color: var(--clr-yellow);
+}
+
+.card-green {
+    background-color: var(--clr-green);
+}
+
+.card-orange {
+    background-color: var(--clr-orange);
+}
+
+.card-purple {
+    background-color: var(--clr-purple);
+}
+
+.lbl-error {
+    font-size: 20px;
+    font-weight:bold;
+}
+
+/* Current Program Running */
+.current-program {
+    display: flex;
+    flex-wrap: wrap; 
+    gap: 50px;
+    margin-bottom: 30px;
+}
+
+.program {
+    display: inline-block;
+    margin-right: 5px; 
+    margin-bottom: 10px; 
+}
+
+.run-label {
+    font-weight: bold;
+}
+
+.run-value {
+    margin-left: 5px;
+}

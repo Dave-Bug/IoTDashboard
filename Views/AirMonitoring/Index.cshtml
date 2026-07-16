@@ -1,0 +1,128 @@
+﻿@{
+    ViewData["Title"] = "Air Monitoring";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/PowerMonitoring/PowerMonitoring.css" asp-append-version="true" />
+<style>
+    #content-power {
+        min-height: 420px;
+    }
+
+    .air-chart {
+        height: 140px !important;
+        max-height: 140px;
+    }
+
+    .air-card {
+        min-height: 320px;
+    }
+
+    .air-card .card-body {
+        padding: 12px 14px 14px;
+    }
+</style>
+
+<div class="dashboard-power">
+    <div class="card-power">
+        <nav class="tabs">
+            <button class="tab active" data-tab="airpressure">AIR PRESSURE</button>
+            <button class="tab" data-tab="airflow">AIR FLOW</button>
+        </nav>
+
+        <section id="content-power"></section>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const airChartInstances = [];
+
+    function destroyAirCharts() {
+        airChartInstances.forEach(chart => chart.destroy());
+        airChartInstances.length = 0;
+    }
+
+    function renderAirCharts(tabName) {
+        destroyAirCharts();
+
+        const labels = ['Mon', 'Tue', 'Wed', 'Thu'];
+
+        const datasets = tabName === 'airflow'
+            ? [
+                { id: 'airFlowChart1', label: 'Building 1', data: [45, 47, 48, 48], color: '#0d6efd' },
+                { id: 'airFlowChart2', label: 'Building 2', data: [49, 50, 52, 52], color: '#198754' },
+                { id: 'airFlowChart3', label: 'Building 3', data: [43, 44, 45, 45], color: '#fd7e14' },
+                { id: 'airFlowChart4', label: 'Building 4', data: [47, 48, 49, 50], color: '#dc3545' }
+              ]
+            : [
+                { id: 'airPressureChart1', label: 'Building 1', data: [0.36, 0.38, 0.40, 0.42], color: '#0d6efd' },
+                { id: 'airPressureChart2', label: 'Building 2', data: [0.33, 0.35, 0.37, 0.39], color: '#198754' },
+                { id: 'airPressureChart3', label: 'Building 3', data: [0.52, 0.54, 0.56, 0.58], color: '#fd7e14' },
+                { id: 'airPressureChart4', label: 'Building 4', data: [0.40, 0.42, 0.44, 0.46], color: '#dc3545' }
+              ];
+
+        datasets.forEach(item => {
+            const canvas = document.getElementById(item.id);
+            if (!canvas) return;
+
+            const chart = new Chart(canvas.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: item.label,
+                        data: item.data,
+                        borderColor: item.color,
+                        backgroundColor: item.color + '22',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { min: 0.1, max: 1, ticks: { color: '#555' } },
+                        x: { ticks: { color: '#555' } }
+                    }
+                }
+            });
+
+            airChartInstances.push(chart);
+        });
+    }
+
+    function loadAirTab(tabName) {
+        fetch(`/AirMonitoring/LoadTab?name=${tabName}&ts=${new Date().getTime()}`)
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`);
+                return r.text();
+            })
+            .then(html => {
+                document.getElementById('content-power').innerHTML = html;
+                renderAirCharts(tabName);
+            })
+            .catch(err => {
+                console.error('Failed to load air monitoring tab:', err);
+                document.getElementById('content-power').innerHTML = '<div class="alert alert-danger">Unable to load the selected tab.</div>';
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const tabs = document.querySelectorAll('.tab');
+        const activeTab = document.querySelector('.tab.active');
+        loadAirTab((activeTab && activeTab.dataset.tab) || 'airpressure');
+
+        tabs.forEach(button => {
+            button.addEventListener('click', function () {
+                tabs.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                loadAirTab(this.dataset.tab);
+            });
+        });
+    });
+</script>

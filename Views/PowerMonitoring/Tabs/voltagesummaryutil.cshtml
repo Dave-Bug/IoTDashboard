@@ -1,0 +1,55 @@
+﻿@model List<IoT_Engineering_Dashboard.Models.PowerMonitoring.VoltageSummary.WeeklyVoltageStatsData>
+@{
+    Layout = null;
+}
+
+<!--  PROOF: voltagesummaryutil.cshtml  -->
+@if (Model == null || !Model.Any())
+{
+        <div class="alert alert-danger">No data available for the weekly report.</div>
+}
+else
+{
+        <div class="card p-3 shadow-sm rounded">
+            <h5 class="mb-3">
+                Voltage Performance Summary
+                <small class="text-muted float-end">Updated @DateTime.Now.ToShortTimeString()</small>
+            </h5>
+
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th class="text-center">Year</th>
+                        <th class="text-center">Week</th>
+                        <th class="text-center" style="background-color:lightblue;">Voltage A - Min</th>
+                        <th class="text-center" style="background-color:lightblue;">Voltage A - Avg</th>
+                        <th class="text-center" style="background-color:lightblue;">Voltage A - Max</th>
+                        <th class="text-center" style="background-color:lightcoral;">Voltage B - Min</th>
+                        <th class="text-center" style="background-color:lightcoral;">Voltage B - Avg</th>
+                        <th class="text-center" style="background-color:lightcoral;">Voltage B - Max</th>
+                        <th class="text-center" style="background-color:lightgoldenrodyellow;">Voltage C - Min</th>
+                        <th class="text-center" style="background-color:lightgoldenrodyellow;">Voltage C - Avg</th>
+                        <th class="text-center" style="background-color:lightgoldenrodyellow;">Voltage C - Max</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.OrderByDescending(r => r.Year * 100 + r.Week).Take(6))
+                {
+                            <tr>
+                                <td class="text-center">@row.Year</td>
+                                <td class="text-center">@row.Week</td>
+                                <td class="text-center voltage-a">@row.MinVoltageA.ToString("F2")</td>
+                                <td class="text-center voltage-a">@row.AvgVoltageA.ToString("F2")</td>
+                                <td class="text-center voltage-a">@row.MaxVoltageA.ToString("F2")</td>
+                                <td class="text-center voltage-b">@row.MinVoltageB.ToString("F2")</td>
+                                <td class="text-center voltage-b">@row.AvgVoltageB.ToString("F2")</td>
+                                <td class="text-center voltage-b">@row.MaxVoltageB.ToString("F2")</td>
+                                <td class="text-center voltage-c">@row.MinVoltageC.ToString("F2")</td>
+                                <td class="text-center voltage-c">@row.AvgVoltageC.ToString("F2")</td>
+                                <td class="text-center voltage-c">@row.MaxVoltageC.ToString("F2")</td>
+                            </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+}

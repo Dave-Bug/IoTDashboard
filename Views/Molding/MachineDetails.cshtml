@@ -1,0 +1,104 @@
+﻿@model IoT_Engineering_Dashboard.Models.Molding.NissieMolding
+
+@{
+    ViewData["Title"] = "Machine Details";
+    var machineId = ViewBag.MachineId as string;
+}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Molding Machine Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Molding/Molding.css" asp-append-version="true" />
+
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="nav-brand">
+            <i class="bi bi-cpu-fill"></i>
+            <div>IoT Engineering Dashboard</div>
+        </div>
+        <div class="nav-actions">
+            <div class="nav-time" id="currentTime">--:--:--</div>
+            <div class="live-badge">
+                <div class="live-dot" id="liveDot"></div>
+                <span id="liveLabel">Waiting...</span>
+            </div>
+            <span class="last-updated">Updated: <span id="lastUpdated">--</span></span>
+            <a href="/Molding/Dashboard" class="back-btn">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Machine Header -->
+        <div class="machine-header">
+            <div class="machine-info">
+                <div class="machine-icon">
+                    <i class="bi bi-gear-wide-connected"></i>
+                </div>
+                <div class="machine-title">
+                    <h1>@machineId</h1>
+                    <div class="subtitle">
+                        <span class="badge-status running" id="machineStatus">
+                            <span style="width:8px;height:8px;border-radius:50%;background:#3fb950;display:inline-block;margin-right:3px;"></span>
+                            Running
+                        </span>
+                        <span id="moldDataName">Mold: @(Model?.fldMoldDataName ?? "--")</span>
+                    </div>
+                </div>
+            </div>
+            <div class="machine-meta">
+                <div class="meta-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span id="latestDate">@(Model?.fldDate ?? "--")</span>
+                </div>
+                <div class="meta-item">
+                    <i class="bi bi-clock"></i>
+                    <span id="latestTime">@(Model?.fldTime ?? "--")</span>
+                </div>
+ 
+                <div class="meta-item">
+   
+                    <button class="meta-btn" onclick="showTrend()">
+                        <i class="bi bi-graph-up-arrow"></i> See Trend
+                    </button>
+                </div>
+                <div class="meta-item">
+                    <button class="meta-btn" onclick="showMoldData()">
+                        <i class="bi bi-journal-code"></i> See Mold Data
+                    </button>
+                </div>
+                <div class="meta-item">
+                    <button class="meta-btn" onclick="showDiscrepancy()">
+                        <i class="bi bi-journal-code"></i> Discrepancies
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parameter Cards Grid -->
+        <div class="dashboard-container" id="paramsGrid"></div>
+
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@@4.4.1/dist/chart.umd.min.js"></script>
+<script src="~/js/Molding/Molding.js" asp-append-version="true"></script>
+<script>
+    const machineId = "@Html.Raw(machineId)";
+    function showTrend() {
+        window.location.href = `/Trend/Trend?machineId=${encodeURIComponent(machineId)}`;
+    }
+    function showMoldData() {
+        // navigate or open modal — wire to your mold data page/modal here
+        window.location.href = `/MoldData/MoldData?machineId=${encodeURIComponent(machineId)}`;
+    }
+     function showDiscrepancy() {
+        // navigate or open modal — wire to your mold data page/modal here
+        window.location.href = `/Discrepancy/Discrepancy?machineId=${encodeURIComponent(machineId)}&source=machinedetails`;
+    }
+
+</script>
+

@@ -1,0 +1,19 @@
+﻿@model List<IoT_Engineering_Dashboard.Models.PowerMonitoring.PQAnalysisData>
+
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <h5>Monthly Consumption</h5>
+    <div>
+        <button onclick="window.location.href='@Url.Action("DownloadAllCurrentMonthCsv","PowerMonitoring")'">
+            Download CSV
+        </button>
+    </div>
+</div>
+<div id="canvasWrapper">
+    <canvas id="monthlyChart" width="100" height="25"></canvas>
+</div>
+
+<h5>Daily Consumption</h5>
+<div id="canvasWrapper2">
+    <canvas id="monthlyChart2" width="100" height="25"></canvas>
+</div>

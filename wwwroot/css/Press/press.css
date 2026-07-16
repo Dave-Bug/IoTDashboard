@@ -1,0 +1,99 @@
+﻿:root {
+    /*--clr-green: #28a745;
+    --clr-blue: #007bff;
+    --clr-yellow: #ffc107;
+    --clr-red: #dc3545;
+    --clr-gray: #6c757d;
+    --clr-orange: #f97a00;
+    --clr-purple: #a55b4b;*/
+
+    --clr-green: #639435;
+    --clr-blue: #1E3085;
+    --clr-yellow: #E5C331;
+    --clr-red: #A62E20;
+    --clr-gray: #6c757d;
+    --clr-orange: #E57405;
+    --clr-purple: #69146B;
+}
+
+/* Counter */
+.error-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 50px;
+}
+
+.error-card {
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+    .error-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .error-card .top {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(5, 1fr);
+        gap: 0px;
+        padding: 10px 10px 0;
+    }
+
+        .error-card .top .name {
+            grid-column: span 2 / span 2;
+            grid-row: span 3 / span 3;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .error-card .top .count {
+            grid-column: span 2 / span 2;
+            grid-row: span 2 / span 2;
+            grid-column-start: 1;
+            grid-row-start: 4;
+            margin: 0 0 12px;
+            font-size: 14px;
+        }
+
+        .error-card .top .icon {
+            grid-row: span 5 / span 5;
+            grid-column-start: 3;
+            grid-row-start: 1;
+            color: rgb(0, 0, 0);
+            font-size: 50px;
+            opacity: 0.1;
+            text-align: end;
+        }
+
+.card-gray {
+    background-color: var(--clr-gray);
+}
+
+.card-red {
+    background-color: var(--clr-red);
+}
+.card-blue {
+    background-color: var(--clr-blue);
+}
+
+.card-yellow {
+    background-color: var(--clr-yellow);
+}
+
+.card-green {
+    background-color: var(--clr-green);
+}
+
+.card-orange {
+    background-color: var(--clr-orange);
+}
+
+.card-purple {
+    background-color: var(--clr-purple);
+}

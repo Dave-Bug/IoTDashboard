@@ -1,0 +1,158 @@
+﻿:root {
+    --clr-operational: #28a745;
+    --clr-monitoring: #007bff;
+    --clr-repair: #ffc107;
+    --clr-down: #dc3545;
+    --clr-gray: #6c757d;
+}
+
+/* Machine Counter */
+.machine-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 50px;
+}
+
+.machine-card {
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+    .machine-card:hover {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+    .machine-card .top {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(5, 1fr);
+        gap: 0px;
+        padding: 10px 10px 0;
+    }
+
+        .machine-card .top .name {
+            grid-column: span 2 / span 2;
+            grid-row: span 3 / span 3;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .machine-card .top .count {
+            grid-column: span 2 / span 2;
+            grid-row: span 2 / span 2;
+            grid-column-start: 1;
+            grid-row-start: 4;
+            margin: 0 0 12px;
+            font-size: 14px;
+        }
+
+        .machine-card .top .icon {
+            grid-row: span 5 / span 5;
+            grid-column-start: 3;
+            grid-row-start: 1;
+            color: rgb(0, 0, 0);
+            font-size: 50px;
+            opacity: 0.1;
+            text-align: end;
+        }
+
+    .machine-card .bottom {
+        background-color: rgba(0, 0, 0, 0.1);
+        padding: 3px;
+        font-size: 12px;
+        text-align: center;
+    }
+
+        .machine-card .bottom a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .machine-card .bottom .btn {
+            background-color: inherit;
+            border: none;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 11px;
+            width: 100%;
+        }
+
+/* Color classes */
+.card-blue {
+    background-color: var(--clr-monitoring);
+}
+
+.card-green {
+    background-color: var(--clr-operational);
+}
+
+.card-yellow {
+    background-color: var(--clr-repair);
+    color: #000;
+}
+
+.card-red {
+    background-color: var(--clr-down);
+}
+
+.card-gray {
+    background-color: var(--clr-gray);
+}
+
+/* Machine List */
+.list-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    height: auto;
+}
+
+.list-card {
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    color: #fff;
+}
+
+    .list-card .mc {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(5, 1fr);
+        gap: 0px;
+        padding: 10px 10px 0;
+    }
+
+    .list-card .mc .mc-id {
+        grid-column: span 2 / span 2;
+        grid-row: span 3 / span 3;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .list-card .mc .mc-status {
+        grid-column: span 2 / span 2;
+        grid-row: span 2 / span 2;
+        grid-column-start: 1;
+        grid-row-start: 4;
+        margin: 0 0 12px;
+        font-size: 14px;
+    }
+
+    .list-card .mc .id-no {
+        grid-row: span 5 / span 5;
+        grid-column-start: 3;
+        grid-row-start: 1;
+        color: rgb(0, 0, 0);
+        font-size: 68px;
+        font-weight: bold;
+        opacity: 0.2;
+        text-align: end;
+    }
+
+

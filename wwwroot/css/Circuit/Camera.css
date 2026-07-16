@@ -1,0 +1,66 @@
+﻿h1 {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 2.5rem;
+    color: #007acc;
+    text-shadow: 1px 1px 5px rgba(0, 122, 204, 0.2);
+}
+
+.video-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: calc(100vh - 150px);
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+}
+
+.stream-frame {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.2);
+    border: 4px solid rgba(0, 122, 204, 0.4);
+    position: relative;
+    background-color: rgb(55, 55, 55);
+    display: inline-block;
+}
+
+    .stream-frame img {
+        display: block;
+        background-color: transparent;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: none; /* ensures no stretching or quality loss */
+    }
+
+    .stream-frame::before {
+        content: "● LIVE";
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: red;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 14px;
+        box-shadow: 0 0 10px red;
+        animation: pulse 1.5s infinite;
+    }
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 10px red;
+    }
+
+    50% {
+        box-shadow: 0 0 20px red;
+    }
+
+    100% {
+        box-shadow: 0 0 10px red;
+    }
+}

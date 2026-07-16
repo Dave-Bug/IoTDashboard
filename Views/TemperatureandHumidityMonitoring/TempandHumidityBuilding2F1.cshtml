@@ -1,0 +1,826 @@
+﻿@model List<IoT_Engineering_Dashboard.Models.Temperature.TempMonitoring>
+@using IoT_Engineering_Dashboard.Helpers
+
+@{
+    ViewData["Title"] = "Temperature and Humidity";
+
+    var devices = ViewBag.Devices as List<string>
+        ?? new List<string>();
+
+    var latestData = ViewBag.LatestData as Dictionary<string, IoT_Engineering_Dashboard.Models.Temperature.TempMonitoring>
+        ?? new Dictionary<string, IoT_Engineering_Dashboard.Models.Temperature.TempMonitoring>();
+
+    var acuUnits = ViewBag.AcuUnits as List<string>
+        ?? new List<string>();
+
+    var acuLatestData = ViewBag.AcuLatestData as Dictionary<string, IoT_Engineering_Dashboard.Models.Temperature.Acu_Cur_Temp_Hum>
+        ?? new Dictionary<string, IoT_Engineering_Dashboard.Models.Temperature.Acu_Cur_Temp_Hum>();
+
+    var acuRelayLatest = ViewBag.AcuRelayLatest as Dictionary<string, IoT_Engineering_Dashboard.Models.Temperature.ACU_Relay>
+        ?? new Dictionary<string, IoT_Engineering_Dashboard.Models.Temperature.ACU_Relay>();
+
+    var acuSchedules = ViewBag.AcuSchedules as Dictionary<string, IoT_Engineering_Dashboard.Models.Temperature.ACURegistration>
+        ?? new Dictionary<string, IoT_Engineering_Dashboard.Models.Temperature.ACURegistration>();
+
+    var avgTemp = ViewBag.AvgTemp as double? ?? 0;
+    var avgHum  = ViewBag.AvgHum  as double? ?? 0;
+
+    var cameraStreams = new Dictionary<string, string>
+    {
+        { "Camera 1", "http://192.168.116.173:5000/video" }
+    };
+
+    // ✅ REPLACE old sort with this
+    var sortedAcuLatestData = acuLatestData
+        .OrderBy(k => {
+            // Extract ALL numbers from the key in order
+            var numbers = System.Text.RegularExpressions.Regex.Matches(k.Key, @"\d+")
+                .Cast<System.Text.RegularExpressions.Match>()
+                .Select(m => int.Parse(m.Value))
+                .ToList();
+ 
+            var n0 = numbers.Count > 0 ? numbers[0] : 0;
+            var n1 = numbers.Count > 1 ? numbers[1] : 0;
+            var n2 = numbers.Count > 2 ? numbers[2] : 0;
+            return n0 * 10000 + n1 * 100 + n2;
+        })
+        .ToList();
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="~/css/Temperature/Temperature.css" asp-append-version="true" />
+
+<div id="cameraModal" class="camera-modal">
+    <div class="camera-modal-content">
+        <span class="camera-close" onclick="closeCameraModal()">&times;</span>
+        <h2 id="cameraTitle">Camera</h2>
+        <div class="camera-preview">
+            <img id="cameraStream" src="" alt="Live Camera" referrerpolicy="no-referrer" crossorigin="anonymous">
+        </div>
+        <div class="camera-info"><p id="cameraText"></p></div>
+    </div>
+</div>
+<div id="acuModal" class="modal" style="display:none;">
+  <div class="modal-content">
+
+    <!-- Header -->
+    <div class="modal-header">
+      <h2 id="modalTitle">ACU Details</h2>
+      <button class="modal-close-btn" onclick="closeAcuModal()">&times;</button>
+    </div>
+
+    <!-- Tab strip -->
+    <div class="modal-tab-strip">
+      <button class="modal-tab-btn active" onclick="switchModalTab('overview', this)" id="mtab-overview">
+        <i class="fas fa-chart-bar"></i> Overview
+      </button>
+
+      <button class="modal-tab-btn" onclick="switchModalTab('settings', this)" id="mtab-settings">
+        <i class="fas fa-cog"></i> Settings
+      </button>
+      <button class="modal-tab-btn" onclick="switchModalTab('history', this)" id="mtab-history">
+        <i class="fas fa-history"></i> History
+      </button>
+    </div>
+
+    <!-- Scrollable body -->
+    <div class="modal-body">
+
+      <!-- ══════════════════════════════════════
+           OVERVIEW PANE
+           ══════════════════════════════════════ -->
+      <div id="mpane-overview" class="modal-pane active">
+
+        <!-- Alert banner -->
+        <div id="modalAlertBanner" class="modal-alert-banner" style="display:none;">
+          <div class="alert-banner-header">
+            <span>⚠️ Out of range detected</span>
+            <button onclick="document.getElementById('modalAlertBanner').style.display='none'"
+                    class="alert-dismiss">✕</button>
+          </div>
+          <div id="modalAlertList" class="alert-list"></div>
+        </div>
+
+        <!-- Device info cards -->
+        <div class="info-grid" style="margin-bottom:8px;">
+          <div class="info-card">
+            <label>ACU Unit</label>
+            <span class="value" id="modalAcuName">--</span>
+          </div>
+          <div class="info-card">
+            <label>Type</label>
+            <span class="value" id="modalType">--</span>
+          </div>
+          <div class="info-card">
+            <label>Temperature</label>
+            <span class="value status-warn" id="modalTemp">--</span>
+          </div>
+          <div class="info-card">
+            <label>Humidity</label>
+            <span class="value" id="modalHum">--</span>
+          </div>
+          <div class="info-card">
+            <label>Power</label>
+            <span class="value" id="modalSystemStatus">--</span>
+          </div>
+        </div>
+        <div class="modal-section">
+          <h3 class="section-title"><span class="icon">⚙️</span>Power &amp; Mode</h3>
+          <div class="toggle-section">
+            <div class="toggle-row">
+              <label>Power</label>
+              <button id="modalPowerToggle" class="toggle-switch"
+                      onclick="toggleModalMode('power', this, event)">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <label>Fan</label>
+              <button id="modalFanToggle" class="toggle-switch"
+                      onclick="toggleModalMode('fan', this, event)">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <label>Cool</label>
+              <button id="modalCoolToggle" class="toggle-switch"
+                      onclick="toggleModalMode('cool', this, event)">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current value cards -->
+        <div class="current-grid" style="margin-bottom:8px;">
+          <div class="current-card">
+            <span class="current-card-label">CMPR 1</span>
+            <span class="current-card-value" id="valComp1">-</span>
+          </div>
+          <div class="current-card">
+            <span class="current-card-label">CMPR 2</span>
+            <span class="current-card-value" id="valComp2">-</span>
+          </div>
+          <div class="current-card">
+            <span class="current-card-label">CMPR 3</span>
+            <span class="current-card-value" id="valComp3">-</span>
+          </div>
+          <div class="current-card">
+            <span class="current-card-label">Indoor</span>
+            <span class="current-card-value" id="valIndoor">-</span>
+          </div>
+          <div class="current-card">
+            <span class="current-card-label">Out F1</span>
+            <span class="current-card-value" id="valOutdoor1">-</span>
+          </div>
+          <div class="current-card">
+            <span class="current-card-label">Out F2</span>
+            <span class="current-card-value" id="valOutdoor2">-</span>
+          </div>
+        </div>
+
+        <!-- Charts 2x2 grid -->
+        <div class="charts-grid">
+          <div class="chart-container"><canvas id="modalTempChart"></canvas></div>
+          <div class="chart-container"><canvas id="modalHumChart"></canvas></div>
+          <div class="chart-container"><canvas id="modalCompressorChart"></canvas></div>
+          <div class="chart-container"><canvas id="modalFanChart"></canvas></div>
+        </div>
+
+      </div>
+      <div id="mpane-settings" class="modal-pane" style="display:none;">
+
+  <div class="settings-grid">
+    <div class="settings-group">
+      <h4 class="settings-group-title">
+        <i class="fas fa-thermometer-half"></i> Temperature (°C)
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label>Min</label>
+          <input type="number" id="settingTempMin" step="0.1" class="settings-input" placeholder="26" />
+        </div>
+        <div class="settings-field">
+          <label>Max</label>
+          <input type="number" id="settingTempMax" step="0.1" class="settings-input" placeholder="28" />
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h4 class="settings-group-title">
+        <i class="fas fa-tint"></i> Humidity (%)
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label>Min</label>
+          <input type="number" id="settingHumMin" step="0.1" class="settings-input" placeholder="40" />
+        </div>
+        <div class="settings-field">
+          <label>Max</label>
+          <input type="number" id="settingHumMax" step="0.1" class="settings-input" placeholder="80" />
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h4 class="settings-group-title">
+        <i class="fas fa-bolt"></i> Compressor 1 (A)
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label>Min</label>
+          <input type="number" id="settingCmpr1Min" step="0.1" class="settings-input" placeholder="0.5" />
+        </div>
+        <div class="settings-field">
+          <label>Max</label>
+          <input type="number" id="settingCmpr1Max" step="0.1" class="settings-input" placeholder="30" />
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h4 class="settings-group-title">
+        <i class="fas fa-bolt"></i> Compressor 2 (A)
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label>Min</label>
+          <input type="number" id="settingCmpr2Min" step="0.1" class="settings-input" placeholder="0.5" />
+        </div>
+        <div class="settings-field">
+          <label>Max</label>
+          <input type="number" id="settingCmpr2Max" step="0.1" class="settings-input" placeholder="30" />
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h4 class="settings-group-title">
+        <i class="fas fa-bolt"></i> Compressor 3 (A)
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label>Min</label>
+          <input type="number" id="settingCmpr3Min" step="0.1" class="settings-input" placeholder="0.5" />
+        </div>
+        <div class="settings-field">
+          <label>Max</label>
+          <input type="number" id="settingCmpr3Max" step="0.1" class="settings-input" placeholder="30" />
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h4 class="settings-group-title">
+        <i class="fas fa-fan"></i> Indoor Fan (A)
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label>Min</label>
+          <input type="number" id="settingIndoorFanMin" step="0.1" class="settings-input" placeholder="0.5" />
+        </div>
+        <div class="settings-field">
+          <label>Max</label>
+          <input type="number" id="settingIndoorFanMax" step="0.1" class="settings-input" placeholder="10" />
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h4 class="settings-group-title">
+        <i class="fas fa-fan"></i> Outdoor Fan 1 (A)
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label>Min</label>
+          <input type="number" id="settingOutdoorFan1Min" step="0.1" class="settings-input" placeholder="0.5" />
+        </div>
+        <div class="settings-field">
+          <label>Max</label>
+          <input type="number" id="settingOutdoorFan1Max" step="0.1" class="settings-input" placeholder="10" />
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h4 class="settings-group-title">
+        <i class="fas fa-fan"></i> Outdoor Fan 2 (A)
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label>Min</label>
+          <input type="number" id="settingOutdoorFan2Min" step="0.1" class="settings-input" placeholder="0.5" />
+        </div>
+        <div class="settings-field">
+          <label>Max</label>
+          <input type="number" id="settingOutdoorFan2Max" step="0.1" class="settings-input" placeholder="10" />
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group" style="grid-column:1/-1;">
+      <h4 class="settings-group-title">
+        <i class="fas fa-microchip"></i> Raspi IP
+      </h4>
+      <div class="settings-row">
+        <div class="settings-field" style="flex:1;">
+          <label>IP Address</label>
+          <input type="text" id="modalRaspiId" class="settings-input" placeholder="e.g. 192.168.1.10" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsStatusMessage" class="raspi-status" style="margin-top:8px;"></div>
+
+  <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+    <button class="btn-save" onclick="saveAcuSettings()">
+      <i class="fas fa-save"></i> Save settings
+    </button>
+  </div>
+
+</div>
+
+      <!-- ══════════════════════════════════════
+     HISTORY PANE
+     ══════════════════════════════════════ -->
+        <div id="mpane-history" class="modal-pane" style="display:none;">
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
+                <span style="font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#64748b;">
+                    <i class="fas fa-list" style="margin-right:4px;"></i> Device Activity Log Stream
+                </span>
+                <span id="historyCount"
+                    style="background:#e2e8f0; color:#475569; font-size:0.6rem; font-weight:700; padding:2px 8px; border-radius:10px;">
+                    0 entries
+                </span>
+            </div>
+
+            <div id="modalHistoryList"
+                style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; overflow-y:auto; max-height:320px; padding:0;">
+                <!-- Items will be injected here by JavaScript -->
+            </div>
+
+        </div>
+      
+    </div><!-- end modal-body -->
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeAcuModal()">Close</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="dashboard-container">
+    <div class="header">
+        <h1>Building 2 (1st Floor) - Temperature and Humidity</h1>
+        <p>Multi-Device Temperature and Humidity Sensor Analytics</p>
+    </div>
+
+    <div class="main-grid">
+        <div class="layout-panel">
+            <div class="temp-legend">
+                <div class="legend-title">Legend:</div>
+                <div class="legend-items">
+                    <div class="legend-item"><span class="legend-text">🌡️ Temperature:</span></div>
+                    <div class="legend-item"><span class="legend-dot normal"></span><span class="legend-text">Normal (26°C-28°C)</span></div>
+                    <div class="legend-item"><span class="legend-dot warning"></span><span class="legend-text">Above Normal (&gt;28°C)</span></div>
+                    <div class="legend-item"><span class="legend-dot below"></span><span class="legend-text">Below Normal (&lt;26°C)</span></div>
+                    <div class="legend-divider"></div>
+                    <div class="legend-item"><span class="legend-text">⚡ Current:</span></div>
+                    <div class="legend-item"><span class="legend-dot normal-current"></span><span class="legend-text">Normal (0.5A-30A)</span></div>
+                    <div class="legend-item"><span class="legend-dot high-current"></span><span class="legend-text">Not Normal — (30A&gt; Normal ≤0.5A)</span></div>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <svg viewBox="330 50 1450 1020" preserveAspectRatio="xMidYMid meet" class="factory-svg">
+                    <image href="/img/B2_F1_REVE_v2.png" width="1900" height="1100"/>
+
+                    @{
+                        var coords = new Dictionary<string, (int x, int y)>
+                        {
+                            { "TH-B2-F1-1", (578,  660) },
+                            { "TH-B2-F1-2", (898,  631) },
+                            { "TH-B2-F1-3", (909,  298) },
+                            { "TH-B2-F1-4", (1533, 414) },
+                            { "TH-B2-F1-5", (1532, 867) },
+                            { "TH-B2-F1-6", (1087, 977) },
+                            { "TH-B2-F1-7", (825,  990) }
+                        };
+
+                        foreach (var item in coords)
+                        {
+                            var d = item.Key;
+                            if (latestData.TryGetValue(d, out var data))
+                            {
+                                var tempStr = data.fldTemperature?.ToString() ?? "0";
+                                <circle class="device @TempHelper.GetTempStatusClass(tempStr)" cx="@item.Value.x" cy="@item.Value.y" r="25" onclick="selectFromMap('@d')">
+                                    <title>@d: @data.fldTemperature°C - @TempHelper.GetTempStatusText(tempStr)</title>
+                                </circle>
+                            }
+                        }
+                    }
+
+                    @{
+                        var acuCoords = new Dictionary<string, (int x, int y, int w, int h)>
+                        {
+                            { "AC 1-1-1", (612,  1063, 70, 35) },
+                            { "AC 1-1-2", (759,  1062, 70, 35) },
+                            { "AC 1-1-3", (905,  1062, 70, 35) },
+                            { "AC 1-1-4", (1080, 1062, 70, 35) },
+                            { "AC 1-1-5", (1237, 1062, 70, 35) },
+                            { "AC 1-2-1", (453,  640,  35, 75) },
+                            { "AC 1-2-2", (688,  336,  35, 75) },
+                            { "AC 1-2-3", (815,  209,  70, 35) },
+                            { "AC 1-2-4", (923,  209,  70, 35) },
+                            { "AC 1-2-5", (1024, 209,  70, 35) },
+                            { "AC 1-2-6", (1112, 338,  35, 75) },
+                            { "AC 1-3-3", (1076, 164,  70, 35) },
+                            { "AC 1-3-4", (1377, 164,  70, 35) },
+                            { "AC 1-3-5", (1732, 485,  35, 75) },
+                            { "AC 1-3-6", (1732, 790,  35, 75) },
+                            { "AC 1-3-7", (1354, 1062, 70, 35) }
+                        };
+                    }
+
+                    @foreach (var acu in acuUnits)
+                    {
+                        if (acuLatestData.TryGetValue(acu, out var data) && acuCoords.ContainsKey(acu))
+                        {
+                            acuRelayLatest.TryGetValue(acu, out var relay);
+                            var c = acuCoords[acu];
+
+                            // Three-state coloring: power-off (orange), fan-on (green), fan-off (orange), alert (red)
+                            var isOn = relay?.fldOn == 1;
+                            var isFanOn = relay?.fldFan == 1;
+                            var acuClass = isOn 
+                                ? (isFanOn ? "fan-on" : "fan-off") 
+                                : "power-off";
+
+                            // Check for out-of-range values (alert state)
+                            var tempVal = data.fldTemperature ?? 0;
+                            var humVal = data.fldHumidity ?? 0;
+                            if (isOn && (tempVal > 30 || tempVal < 20 || humVal > 80 || humVal < 30))
+                            {
+                                acuClass = "alert";
+                            }
+
+                            var tempStr = data.fldTemperature?.ToString() ?? "0";
+                            var humStr  = data.fldHumidity?.ToString() ?? "0";
+                            var fanVal  = relay?.fldFan ?? 0;
+                            var onVal   = relay?.fldOn ?? 0;
+
+                            <rect data-acu="@acu.Trim()" class="acu-unit @acuClass" x="@c.x" y="@c.y" width="@c.w" height="@c.h" rx="8"
+                                  onclick="openAcuModal('@acu.Trim()','@tempStr','@fanVal','AC','@humStr','@onVal')">
+                                <title>@acu: @data.fldTemperature°C - @(relay?.fldFan == 1 ? "FAN ON" : "FAN OFF") - Power: @(isOn ? "ON" : "OFF")</title>
+                            </rect>
+                        }
+                    }
+
+                    @{
+                        var cameraCoords = new Dictionary<string, (int x, int y, int w, int h)>
+                        {
+                            { "Camera 1", (1355, 203, 75, 75) }
+                        };
+                    }
+
+                    @foreach (var cam in cameraCoords)
+                    {
+                        var c = cam.Value;
+                        <g onclick="showCamera('@cam.Key', '@(cameraStreams[cam.Key])')">
+                            <image href="/img/cctvgif.png" x="@c.x" y="@c.y" width="@c.w" height="@c.h"
+                                   style="cursor:pointer; filter:drop-shadow(0 0 4px red);">
+                            </image>
+                        </g>
+                    }
+                </svg>
+            </div>
+        </div>
+
+        <div class="right-stack">
+            <div class="tab-flex">
+                <button class="tab-btn active" onclick="switchTab('devices')" id="devicesTab">
+                    <i class="fas fa-microchip"></i>
+                    <span>Devices</span>
+                    <span class="tab-count">@devices.Count</span>
+                </button>
+                <button class="tab-btn" onclick="switchTab('acu')" id="acuTab">
+                    <i class="fas fa-snowflake"></i>
+                    <span>ACU Units</span>
+                    <span class="tab-count">@acuUnits.Count</span>
+                </button>
+                <button class="tab-btn" onclick="switchTab('schedule')" id="scheduleTab">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Schedule</span>
+                </button>
+                <a href="/TempandHumidityDashboard/Dashboard" class="tab-btn home-btn">
+                    <i class="fas fa-house"></i>
+                </a>
+            </div>
+
+            <div id="devicesPanel" class="tab-panel active">
+                <div class="devices-table-container">
+                    <table class="devices-table">
+                        <thead>
+                            <tr>
+                                <th>Device</th><th>Temp</th><th>Hum</th><th>Status</th><th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in devices)
+                            {
+                                if (latestData.TryGetValue(d, out var data))
+                                {
+                                    var cls = data?.fldStatus?.ToLower() switch
+                                    {
+                                        "normal"   => "status-normal",
+                                        "warning"  => "status-warning",
+                                        "critical" => "status-critical",
+                                        _          => "status-normal"
+                                    };
+                                    <tr data-device="@d" onclick="selectDevice('@d', 'devices')">
+                                        <td>
+                                            <div class="device-cell">
+                                                <div class="device-icon">@d.Replace("TH-B2-F1-", "")</div>
+                                                <span class="device-name-text">@d</span>
+                                            </div>
+                                        </td>
+                                        <td class="temp-cell">@data?.fldTemperature<span class="unit">°C</span></td>
+                                        <td class="hum-cell">@data?.fldHumidity<span class="unit">%</span></td>
+                                        <td><span class="status-pill @cls">@data?.fldStatus</span></td>
+                                        <td class="time-cell">@data?.fldCreatedAt.ToString("HH:mm")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="charts-panel">
+                    <div class="chart-tabs">
+                        <div class="chart-tab active">📊 <span id="devicesChartTitle">Select Device</span></div>
+                    </div>
+                    <div class="charts-stack">
+                        <div class="chart-box"><span class="chart-label temp">Surrounding Temperature °C</span><canvas id="devicesTempChart"></canvas></div>
+                        <div class="chart-box"><span class="chart-label hum">Relative Humidity %</span><canvas id="devicesHumChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHEDULE PANEL -->
+            <div id="schedulePanel" class="tab-panel">
+                <div class="schedule-filter-bar">
+                    <div class="schedule-filter-row">
+                        <div class="schedule-filter-group">
+                            <label>Start Date & Time</label>
+                            <input type="datetime-local" id="scheduleStartTime" step="60" />
+                        </div>
+                        <div class="schedule-filter-group">
+                            <label>End Date & Time</label>
+                            <input type="datetime-local" id="scheduleEndTime" step="60" />
+                        </div>
+                        <div class="schedule-filter-group">
+                            <label>Apply To</label>
+                            <select id="scheduleTarget" onchange="onScheduleTargetChange(this)">
+                                <option value="all">All ACU Units</option>
+                                <option value="specific">Specific Units</option>
+                            </select>
+                        </div>
+                        <button class="btn-save-schedule" onclick="saveAcuSchedule()">💾 Save</button>
+                    </div>
+                    <div id="scheduleStatusMessage" class="schedule-status-msg"></div>
+                </div>
+
+                <div class="devices-table-container schedule-table-wrap">
+                    @if (acuLatestData.Any())
+                    {
+                        <table class="devices-table" id="scheduleTable">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-col">
+                                        <input type="checkbox" id="scheduleCheckAll" class="sched-checkbox"
+                                            onchange="toggleAllScheduleChecks(this)" />
+                                    </th>
+                                    <th>ACU Unit</th>
+                                    <th>Fan</th>
+                                    <th>Cool</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ int schedIndex = 0; }
+                                @foreach (var kvp in sortedAcuLatestData)
+                                {
+                                    var acu    = kvp.Key;
+                                    acuSchedules.TryGetValue(acu, out var sched);
+                                    var relay  = acuRelayLatest.ContainsKey(acu) ? acuRelayLatest[acu] : null;
+                                    var fan    = relay?.fldFan  == 1;
+                                    var cool   = relay?.fldCool == 1 && fan;
+                                    schedIndex++;
+
+                                    <tr data-device="@acu">
+                                        <td class="checkbox-col">
+                                            <input type="checkbox" class="schedule-check sched-checkbox" value="@acu" />
+                                        </td>
+                                        <td>
+                                            <div class="device-cell">
+                                                <div class="device-icon acu-icon">@schedIndex</div>
+                                                <span class="device-name-text">@acu</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <button class="table-toggle fan-toggle @(fan ? "active" : "")" disabled>
+                                                <span class="toggle-dot"></span>
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <button class="table-toggle cool-toggle @(cool ? "active" : "")" disabled>
+                                                <span class="toggle-dot"></span>
+                                            </button>
+                                        </td>
+                                        <td class="time-cell">
+                                            @(sched?.fldStartTime?.ToString("MM-dd HH:mm") ?? "--")
+                                        </td>
+                                        <td class="time-cell">
+                                            @(sched?.fldEndTime?.ToString("MM-dd HH:mm") ?? "--")
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="empty-state">No ACU units found</div>
+                    }
+                </div>
+            </div>
+
+            <div id="acuPanel" class="tab-panel">
+                <div class="devices-table-container">
+                    @if (acuUnits.Any())
+                    {
+                        <table class="devices-table" id="acuTable">
+                            <thead>
+                                <tr>
+                                    <th>ACU Unit</th>
+                                    <th>Temp</th>
+                                    <th>Hum</th>
+                                    <th>Fan</th>
+                                    <th>Cool</th>
+                                    <th>CMPR 1</th>
+                                    <th>CMPR 2</th>
+                                    <th>CMPR 3</th>
+                                    <th>In Fan</th>
+                                    <th>Out F1</th>
+                                    <th>Out F2</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ int acuIndex = 0; }
+                                @foreach (var kvp in sortedAcuLatestData)
+                                {
+                                    var acu = kvp.Key;
+                                    var data = kvp.Value;
+                                    var relay      = acuRelayLatest.ContainsKey(acu) ? acuRelayLatest[acu] : null;
+                                    var fan        = relay?.fldFan  == 1;
+                                    var cool       = relay?.fldCool == 1;
+                                    var coolActive = fan && cool;
+                                    var isOn       = relay?.fldOn   == 1;
+                                    acuIndex++;
+
+                                    <tr data-device="@acu" onclick="selectAcuRow('@acu')">
+                                        <td>
+                                            <div class="device-cell">
+                                                <div class="device-icon acu-icon">@acuIndex</div>
+                                                <span class="device-name-text">@acu</span>
+                                            </div>
+                                        </td>
+                                        <td class="temp-cell">@(data.fldTemperature?.ToString("0.0") ?? "--")<span class="unit">°C</span></td>
+                                        <td class="hum-cell">@(data.fldHumidity?.ToString("0.0") ?? "--")<span class="unit">%</span></td>
+                                        <td>
+                                            <button class="table-toggle @(fan ? "active" : "")"
+                                                    @(!isOn ? "disabled" : "")
+                                                    onclick="toggleTableMode('@acu','fan',this);event.stopPropagation();">
+                                                <span class="toggle-dot"></span>
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <button class="table-toggle @(coolActive ? "active" : "")"
+                                                    @(!fan || !isOn ? "disabled" : "")
+                                                    onclick="toggleTableMode('@acu','cool',this);event.stopPropagation();">
+                                                <span class="toggle-dot"></span>
+                                            </button>
+                                        </td>
+                                        <td class="current-cell @(double.TryParse(data.fldCompressor1, out var c1) ? (c1 > 30 ? "high" : (c1 <= 0.5 ? "low" : "")) : "")">@data.fldCompressor1<span class="unit">A</span></td>
+                                        <td class="current-cell @(double.TryParse(data.fldCompressor2, out var c2) ? (c2 > 30 ? "high" : (c2 <= 0.5 ? "low" : "")) : "")">@data.fldCompressor2<span class="unit">A</span></td>
+                                        <td class="current-cell @(double.TryParse(data.fldCompressor3, out var c3) ? (c3 > 30 ? "high" : (c3 <= 0.5 ? "low" : "")) : "")">@data.fldCompressor3<span class="unit">A</span></td>
+                                        <td class="current-cell @(double.TryParse(data.fldIndoorFan, out var indF) ? (indF > 10 ? "high" : (indF <= 0.5 ? "low" : "")) : "")">@data.fldIndoorFan<span class="unit">A</span></td>
+                                        <td class="current-cell @(double.TryParse(data.fldOutdoorFan1, out var outF1) ? (outF1 > 10 ? "high" : (outF1 <= 0.5 ? "low" : "")) : "")">@data.fldOutdoorFan1<span class="unit">A</span></td>
+                                        <td class="current-cell @(double.TryParse(data.fldOutdoorFan2, out var outF2) ? (outF2 > 10 ? "high" : (outF2 <= 0.5 ? "low" : "")) : "")">@data.fldOutdoorFan2<span class="unit">A</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="empty-state">No ACU units found</div>
+                    }
+                </div>
+
+                <div class="charts-panel">
+                    <div class="chart-tabs">
+                        <div class="chart-tab active">⚡ <span id="acuChartTitle">Select ACU Unit</span></div>
+                    </div>
+                    <div class="charts-stack">
+                        <div class="chart-box">
+                            <span class="chart-label">Compressor Currents</span>
+                            <canvas id="acuCompressorChart"></canvas>
+                        </div>
+                        <div class="chart-box">
+                            <span class="chart-label">Fan Currents</span>
+                            <canvas id="acuFanChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-left">
+            <span class="status-dot"></span>
+            <span>📟 @devices.Count Devices Active • Live Monitoring</span>
+        </div>
+        <div class="status-right">
+            @{
+                var filteredAcuUnits = acuUnits.Where(x => x.StartsWith("AC 1-")).ToList();
+                var acuOnCount  = filteredAcuUnits.Count(acu => acuRelayLatest.ContainsKey(acu) && acuRelayLatest[acu].fldFan == 1);
+                var acuOffCount = filteredAcuUnits.Count - acuOnCount;
+            }
+            <span class="status-item acu-on">❄️ ACU ON: @acuOnCount</span>
+            <span class="status-item acu-off">🔴 ACU OFF: @acuOffCount</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.allAcuDevices = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(sortedAcuLatestData.Select(x => x.Key.Trim())));
+</script>
+
+<script>
+    const acuPrefixes = ["AC 1-"];
+</script>
+
+<script src="~/js/TemperatureMonitoring/Temperature.js" asp-append-version="true"></script>
+<script>
+    @{
+        var deviceDataGrouped = Model.GroupBy(x => x.fldDevice).ToDictionary(g => g.Key, g => g.ToList());
+        var acuDataGrouped = (ViewBag.AcuDataForCharts as List<IoT_Engineering_Dashboard.Models.Temperature.Acu_Cur_Temp_Hum> ?? new List<IoT_Engineering_Dashboard.Models.Temperature.Acu_Cur_Temp_Hum>())
+            .GroupBy(x => x.fldDevice).ToDictionary(g => g.Key, g => g.ToList());
+            
+        var devicesList = ViewBag.Devices as List<string> ?? new List<string>();
+        var acuUnitsList = ViewBag.AcuUnits as List<string> ?? new List<string>();
+    }
+
+    devicesData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        devicesList.ToDictionary(d => d, d => {
+            var items = deviceDataGrouped.ContainsKey(d) ? deviceDataGrouped[d] : new List<IoT_Engineering_Dashboard.Models.Temperature.TempMonitoring>();
+            return new {
+                labels = items.Select(x => x.fldCreatedAt.ToString("HH:mm")),
+                temp   = items.Select(x => (double)(x.fldTemperature ?? 0m)),
+                hum    = items.Select(x => (double)(x.fldHumidity ?? 0m))
+            };
+        })
+    ));
+
+    acuCurrentData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        acuUnitsList.ToDictionary(d => d, d => {
+            var items = acuDataGrouped.ContainsKey(d) ? acuDataGrouped[d] : new List<IoT_Engineering_Dashboard.Models.Temperature.Acu_Cur_Temp_Hum>();
+            return new {
+                labels = items.Select(x => x.fldCreatedAt.ToString("HH:mm")),
+                compressor1 = items.Select(x => { double v; return double.TryParse(x.fldCompressor1, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0; }),
+                compressor2 = items.Select(x => { double v; return double.TryParse(x.fldCompressor2, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0; }),
+                compressor3 = items.Select(x => { double v; return double.TryParse(x.fldCompressor3, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0; }),
+                indoorFan   = items.Select(x => { double v; return double.TryParse(x.fldIndoorFan,   System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0; }),
+                outdoorFan1 = items.Select(x => { double v; return double.TryParse(x.fldOutdoorFan1, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0; }),
+                outdoorFan2 = items.Select(x => { double v; return double.TryParse(x.fldOutdoorFan2, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0; })
+            };
+        })
+    ));
+
+    acuTempHumData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        acuUnitsList.ToDictionary(d => d, d => {
+            var items = acuDataGrouped.ContainsKey(d) ? acuDataGrouped[d] : new List<IoT_Engineering_Dashboard.Models.Temperature.Acu_Cur_Temp_Hum>();
+            return new {
+                labels = items.Select(x => x.fldCreatedAt.ToString("HH:mm")),
+                temp   = items.Select(x => (double)(x.fldTemperature ?? 0m)),
+                hum    = items.Select(x => (double)(x.fldHumidity ?? 0m))
+            };
+        })
+    ));
+</script>

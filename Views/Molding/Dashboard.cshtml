@@ -1,0 +1,165 @@
+﻿@model List<string>
+
+@{
+    ViewData["Title"] = "Machine Dashboard";
+     var machineId = ViewBag.MachineId as string;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="~/css/Molding/Dashboard.css" asp-append-version="true" />
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-inner">
+        <div class="header-title">
+            <h2>Molding Dashboard</h2>
+        </div>
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" name="search" placeholder="Search Machine ID..." value="@Context.Request.Query["search"]" />
+            <button class="btn-search">Search</button>
+        </div>
+    </div>
+</div>
+
+<div class="machine-list">
+    @foreach (var machine in Model)
+    {
+        var k = machine.Replace(" ", "_");
+
+        <div class="machine-row" id="row_@k" data-machine="@machine">
+            <!-- LEFT: Machine Info -->
+            <div class="machine-info">
+                <div class="machine-top">
+                    <div class="machine-icon">
+                        <i class="bi bi-cpu-fill"></i>
+                    </div>
+                    <div class="machine-main">
+                        <div class="machine-id">@machine</div>
+                        <div class="machine-model">NISSEI NEX-180V</div>
+                    </div>
+                </div>
+                <div class="machine-mold-line">
+                    <span class="mold-label">Molding:</span>
+                    <span class="machine-mold" id="mold_@k">Mold Name</span>
+                </div>
+            </div>
+
+            <!-- CENTER + RIGHT: Metrics + Actions -->
+            <div class="machine-metrics">
+
+                <!-- Primary Metrics -->
+                <div class="metrics-group">
+                    <div class="metric">
+                        <div class="metric-label">Shots</div>
+                        <div class="metric-value" id="shots_@k">--</div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">Fill Time</div>
+                        <div class="metric-value" id="fillMean_@k">--</div>
+                    </div>
+
+                    <div class="metric monitor" id="box_fillmin_@k">
+                        <div class="metric-label">Fill Min</div>
+                        <div class="metric-value" id="fillmin_@k">--</div>
+                        <div class="metric-status" id="status_fillmin_@k">
+                            <i class="bi bi-dash-circle"></i>
+                        </div>
+                    </div>
+
+                    <div class="metric monitor" id="box_fillmax_@k">
+                        <div class="metric-label">Fill Max</div>
+                        <div class="metric-value" id="fillmax_@k">--</div>
+                        <div class="metric-status" id="status_fillmax_@k">
+                            <i class="bi bi-dash-circle"></i>
+                        </div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">NG %</div>
+                        <div class="metric-value text-danger" id="ng_@k">--</div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">OK %</div>
+                        <div class="metric-value text-success" id="ok_@k">--</div>
+                    </div>
+                </div>
+
+                <!-- Temperature Panel -->
+                <div class="temp-panel">
+                    <div class="temp-header">
+                        <i class="bi bi-thermometer-half"></i>
+                        <span>Temp Zones</span>
+                    </div>
+                    <div class="temp-grid">
+                        <div class="temp-cell" id="temp_feed_@k">
+                            <div class="temp-name">Feed</div>
+                            <div class="temp-val" id="feed_@k">--</div>
+                        </div>
+                        <div class="temp-cell" id="temp_front_@k">
+                            <div class="temp-name">Front</div>
+                            <div class="temp-val" id="front_@k">--</div>
+                        </div>
+                        <div class="temp-cell" id="temp_nozzle_@k">
+                            <div class="temp-name">Nozzle</div>
+                            <div class="temp-val" id="nozzle_@k">--</div>
+                        </div>
+                        <div class="temp-cell" id="temp_middle_@k">
+                            <div class="temp-name">Middle</div>
+                            <div class="temp-val" id="middle_@k">--</div>
+                        </div>
+                        <div class="temp-cell" id="temp_rear1_@k">
+                            <div class="temp-name">Rear 1</div>
+                            <div class="temp-val" id="rear1_@k">--</div>
+                        </div>
+                        <div class="temp-cell" id="temp_rear2_@k">
+                            <div class="temp-name">Rear 2</div>
+                            <div class="temp-val" id="rear2_@k">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="machine-actions">
+                    <div class="action-buttons">
+                        <button class="action-btn btn-details" onclick="showDetails('@machine')">
+                            <i class="bi bi-eye"></i>
+                            <span>Details</span>
+                        </button>
+                        <button class="action-btn btn-discrepancy" onclick="showDiscrepancy('@machine')">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Discrepancy</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<!-- STEP 1: Define MACHINES FIRST, before Dashboard.js loads -->
+<script>
+    window.MACHINES = @Html.Raw(
+        System.Text.Json.JsonSerializer.Serialize(Model)
+    );
+</script>
+
+<!-- STEP 2: Load Dashboard.js AFTER -->
+<script src="~/js/Molding/Dashboard.js" asp-append-version="true"></script>
+
+<!-- STEP 3: Page-specific functions -->
+<script>
+    const machineId = "@Html.Raw(machineId)";
+    function showTrend() {
+        window.location.href = `/Trend/Trend?machineId=${encodeURIComponent(machineId)}`;
+    }
+    function showDetails(machineId) {
+        window.location.href = `/Molding/MachineDetails?machineId=${encodeURIComponent(machineId)}`;
+    }
+    function showDiscrepancy(machineId) {
+        window.location.href = `/Discrepancy/Discrepancy?machineId=${encodeURIComponent(machineId)}&source=dashboard`;
+    }
+</script>

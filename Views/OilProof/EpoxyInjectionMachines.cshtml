@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "EIM Machines";
+}
+
+@model IoT_Engineering_Dashboard.Models.OilProofModel
+
+<link rel="stylesheet" href="~/css/OilProof/EpoxyInjectionMachine.css" asp-append-version="true" />
+
+<div class="machine-container">
+    <!-- Total Machine Count -->
+    <div class="machine-card card-gray">
+        <div class="top">
+            <div class="name">Total Machines</div>
+            <div class="count">@Model.MachineCounter.MachineTotal</div>
+            <div class="icon"><i class="bi bi-motherboard-fill"></i></div>
+        </div>
+        <div class="bottom">
+            <form method="get" asp-action="EpoxyInjectionMachines">
+                <input type="hidden" name="FilterStatus" value="" />
+                <button type="submit" class="link-button btn">View <i class="bi bi-link-45deg"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Operational Count -->
+    <div class="machine-card card-green">
+        <div class="top">
+            <div class="name">Operational</div>
+            <div class="count">@Model.MachineCounter.MachineOperational</div>
+            <div class="icon"><i class="bi bi-gear-fill"></i></div>
+        </div>
+        <div class="bottom">
+            <form method="get" asp-action="EpoxyInjectionMachines">
+                <input type="hidden" name="FilterStatus" value="Operational" />
+                <button type="submit" class="link-button btn">View <i class="bi bi-link-45deg"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Monitoring Count -->
+    <div class="machine-card card-blue">
+        <div class="top">
+            <div class="name">Monitoring</div>
+            <div class="count">@Model.MachineCounter.MachineMonitoring</div>
+            <div class="icon"><i class="bi bi-display"></i></div>
+        </div>
+        <div class="bottom">
+            <form method="get" asp-action="EpoxyInjectionMachines">
+                <input type="hidden" name="FilterStatus" value="Monitoring" />
+                <button type="submit" class="link-button btn">View <i class="bi bi-link-45deg"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- For Repair Count -->
+    <div class="machine-card card-yellow">
+        <div class="top">
+            <div class="name">For Repair</div>
+            <div class="count">@Model.MachineCounter.MachineForRepair</div>
+            <div class="icon"><i class="bi bi-tools"></i></div>
+        </div>
+        <div class="bottom">
+            <form method="get" asp-action="EpoxyInjectionMachines">
+                <input type="hidden" name="FilterStatus" value="For Repair" />
+                <button type="submit" class="link-button btn">View <i class="bi bi-link-45deg"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- For Repair Count -->
+    <div class="machine-card card-red">
+        <div class="top">
+            <div class="name">Down</div>
+            <div class="count">@Model.MachineCounter.MachineDown</div>
+            <div class="icon"><i class="bi bi-wrench-adjustable-circle-fill"></i></div>
+        </div>
+        <div class="bottom">
+            <form method="get" asp-action="EpoxyInjectionMachines">
+                <input type="hidden" name="FilterStatus" value="Down" />
+                <button type="submit" class="link-button btn">View <i class="bi bi-link-45deg"></i></button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="list-container">
+
+    @foreach (var machine in Model.MachineList)
+    {
+        string cardColor = machine.fldStatus switch
+        {
+            "Operational" => "card-green",
+            "Monitoring" => "card-blue",
+            "For Repair" => "card-yellow",
+            "Down" => "card-red",
+            _ => "card-gray"
+        };
+
+        @* int index = Model.MachineList.IndexOf(machine) + 1;  *@
+
+        string idno = @machine.fldMachineID.Replace("P1-O-EIM", "");
+        int id = int.Parse(idno);
+
+        <div class="list-card @cardColor">
+            <div class="mc">
+                <div class="mc-id">@machine.fldMachineID</div>
+                <div class="mc-status">@machine.fldStatus</div>
+                <div class="id-no">@id.ToString("D2")</div>
+            </div>
+        </div>
+    }
+</div>

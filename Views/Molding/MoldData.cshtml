@@ -1,0 +1,425 @@
+﻿@model IEnumerable<IoT_Engineering_Dashboard.Controllers.Molding.MoldDataController.MoldDataViewModel>
+
+@{
+    ViewData["Title"] = "Mold Data";
+    var machineId = ViewBag.MachineId as string ?? "";
+    var search = ViewBag.Search as string ?? "";
+    var fromDate = ViewBag.FromDate as string ?? "";
+    var toDate = ViewBag.ToDate as string ?? "";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #f5f5f5;
+        color: #1a1a1a;
+        line-height: 1.5;
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+        background: #ffffff;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 16px 0;
+        margin-bottom: 24px;
+    }
+
+    .page-header-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .page-header-left {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .page-header h4 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111;
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+
+    .machine-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f0f0f0;
+        border: 1px solid #d8d8d8;
+        border-radius: 6px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #555;
+        width: fit-content;
+    }
+
+    .page-header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 8px 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: 1.5px solid;
+        cursor: pointer;
+    }
+
+    .btn-back {
+        background: #fff;
+        border-color: #c0c0c0;
+        color: #444;
+    }
+
+    .btn-back:hover {
+        background: #f5f5f5;
+        border-color: #888;
+        color: #111;
+    }
+
+    .btn-discrepancy {
+        background: #1a1a1a;
+        border-color: #1a1a1a;
+        color: #fff;
+    }
+
+    .btn-discrepancy:hover {
+        background: #000;
+        border-color: #000;
+    }
+
+    .btn-discrepancy i {
+        color: #ff6b6b;
+    }
+
+    /* ── Container ── */
+    .main-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px 40px;
+    }
+
+    /* ── Filter Card ── */
+    .filter-card {
+        background: #ffffff;
+        border: 1.5px solid #c0c0c0;
+        border-radius: 10px;
+        padding: 16px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #666;
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        border: 1.5px solid #c0c0c0;
+        border-radius: 6px;
+        font-size: 13px;
+        padding: 8px 12px;
+        color: #1a1a1a;
+        background: #fafafa;
+    }
+
+    .form-control:focus {
+        border-color: #666;
+        box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+        background: #fff;
+    }
+
+    .input-group-text {
+        background: #fff;
+        border: 1.5px solid #c0c0c0;
+        border-right: none;
+        color: #888;
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+
+    .form-control.border-start-0 {
+        border-left: none;
+    }
+
+    .btn-primary {
+        background: #1a1a1a;
+        border-color: #1a1a1a;
+        color: #fff;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .btn-primary:hover {
+        background: #000;
+        border-color: #000;
+    }
+
+    .btn-success {
+        background: #2a2;
+        border-color: #2a2;
+        color: #fff;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .btn-success:hover {
+        background: #1a1a1a;
+        border-color: #1a1a1a;
+    }
+
+    /* ── Alert ── */
+    .alert-danger {
+        background: #fff5f5;
+        border: 1.5px solid #ebb;
+        color: #833;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* ── Data Table ── */
+    .data-table-wrapper {
+        background: #ffffff;
+        border: 1.5px solid #c0c0c0;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .data-table-wrapper table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+    .data-table-wrapper thead {
+        background: #f0f0f0;
+        border-bottom: 2px solid #d8d8d8;
+    }
+
+    .data-table-wrapper thead th {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #555;
+        padding: 12px 16px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .data-table-wrapper tbody tr {
+        border-bottom: 1px solid #f0f0f0;
+        transition: background 0.15s;
+    }
+
+    .data-table-wrapper tbody tr:hover {
+        background: #fafafa;
+    }
+
+    .data-table-wrapper tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .data-table-wrapper tbody td {
+        font-size: 13px;
+        color: #333;
+        padding: 12px 16px;
+        vertical-align: middle;
+    }
+
+    .data-table-wrapper tbody td:first-child {
+        font-weight: 600;
+        color: #111;
+    }
+
+    .mono-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 500;
+    }
+
+    /* ── Empty State ── */
+    .empty-state {
+        padding: 48px 24px;
+        text-align: center;
+        color: #888;
+    }
+
+    .empty-state i {
+        font-size: 32px;
+        margin-bottom: 12px;
+        opacity: 0.4;
+    }
+
+    /* ── Responsive ── */
+    @@media (max-width: 768px) {
+        .page-header-inner {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .page-header-right {
+            width: 100%;
+            justify-content: flex-end;
+        }
+    }
+</style>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-inner">
+        <div class="page-header-left">
+            <h4>Mold Data</h4>
+            <div class="machine-badge">
+                <i class="bi bi-cpu-fill"></i>
+                @machineId
+            </div>
+        </div>
+        <div class="page-header-right">
+            <a href="/Discrepancy/Discrepancy?machineId=@machineId" class="btn btn-discrepancy">
+                <i class="bi bi-exclamation-triangle-fill"></i> Discrepancy
+            </a>
+            <a href="/Molding/MachineDetails?machineId=@machineId" class="btn btn-back">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3 align-items-end">
+            <input type="hidden" name="machineId" value="@machineId" />
+
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="search" value="@search"
+                           class="form-control border-start-0"
+                           placeholder="Mold name..." />
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">From Date</label>
+                <input type="date" name="fromDate" value="@fromDate" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">To Date</label>
+                <input type="date" name="toDate" value="@toDate" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel-fill"></i> Filter
+                </button>
+            </div>
+
+            <div class="col-md-2">
+                <a href="/MoldData/Export?machineId=@machineId&search=@search&fromDate=@fromDate&toDate=@toDate"
+                   id="exportBtn"
+                   class="btn btn-success">
+                    <i class="bi bi-download"></i> Export CSV
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Error Message -->
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @ViewBag.Error
+        </div>
+    }
+
+    <!-- Data Table -->
+    <div class="data-table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Mold Name</th>
+                    <th>Shots</th>
+                    <th>Start Date</th>
+                    <th>Finish Date</th>
+                    <th>Duration</th>
+                    <th>Cycle Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.MoldName</td>
+                            <td class="mono-value">@item.Shots</td>
+                            <td>@item.StartDate</td>
+                            <td>@item.FinishDate</td>
+                            <td class="mono-value">@item.Duration</td>
+                            <td class="mono-value">@item.CycleTime</td>
+                        </tr>
+                    }
+                }
+                
+                else
+                {
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="bi bi-inbox"></i>
+                                <div>No mold data available</div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="~/js/Molding/MoldData.js" asp-append-version="true"></script>
